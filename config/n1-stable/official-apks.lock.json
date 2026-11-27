@@ -1,0 +1,1164 @@
+[
+  {
+    "name": "apk-mbedtls",
+    "version": "3.0.5-r3",
+    "file": "apk-mbedtls-3.0.5-r3.8438b758.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/apk-mbedtls-3.0.5-r3.apk",
+    "sha256": "2fb21521e7e0dc89687354b780d7aca3a970d6d91418d1ba8aa3d8dcbd8f7a87"
+  },
+  {
+    "name": "bash",
+    "version": "5.3-r5",
+    "file": "bash-5.3-r5.80ef30f4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/bash-5.3-r5.apk",
+    "sha256": "9227d711f6e388f50629d1554442999c8b53238f6f8857172f1e65386b73e227"
+  },
+  {
+    "name": "blkid",
+    "version": "2.41.5-r1",
+    "file": "blkid-2.41.5-r1.1f61a64f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/blkid-2.41.5-r1.apk",
+    "sha256": "9cb399506605c6a4ff2edccc2d952323cce8582639c29e454b506e6316c4a57a"
+  },
+  {
+    "name": "busybox",
+    "version": "1.37.0-r6",
+    "file": "busybox-1.37.0-r6.85a4f930.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/busybox-1.37.0-r6.apk",
+    "sha256": "e499c7ba7b63395b0e42ceba89592113fc04a69e9670857a05b867fa284f435e"
+  },
+  {
+    "name": "ca-bundle",
+    "version": "20260816-r2",
+    "file": "ca-bundle-20260816-r2.7ede8f7b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ca-bundle-20260816-r2.apk",
+    "sha256": "c05db57523aad88e1d6f926dd483f34e2a21a720204799b4631e9be45cc1cc19"
+  },
+  {
+    "name": "cgi-io",
+    "version": "2026.07.21~31cb3c89-r1",
+    "file": "cgi-io-2026.07.21~31cb3c89-r1.b0a9ca9c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/cgi-io-2026.07.21~31cb3c89-r1.apk",
+    "sha256": "2d06110919cc311af1099e74552529b9de86229bd530dbf4dac1c91e85ddc0c3"
+  },
+  {
+    "name": "curl",
+    "version": "8.23.0-r1",
+    "file": "curl-8.23.0-r1.f5ecb86c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/curl-8.23.0-r1.apk",
+    "sha256": "67925f03cdcf3b5b808d1be7e40136c413dbcfef8a153341f1eaa6f43ade5292"
+  },
+  {
+    "name": "dnsmasq-full",
+    "version": "2.93-r2",
+    "file": "dnsmasq-full-2.93-r2.663af2c4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/dnsmasq-full-2.93-r2.apk",
+    "sha256": "ff3c644da9571bcd34c1316759440d83f6d3dc1f6b6a1c18d7f60cbfb41c9d0c"
+  },
+  {
+    "name": "dropbear",
+    "version": "2025.89-r3",
+    "file": "dropbear-2025.89-r3.86dc8e9e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/dropbear-2025.89-r3.apk",
+    "sha256": "b6b1ad54e44d1d8ebdbdb6f8beadd47f18b37f16e571b52f63921c7c5013b041"
+  },
+  {
+    "name": "firewall4",
+    "version": "2025.03.17~b6e51575-r2",
+    "file": "firewall4-2025.03.17~b6e51575-r2.76f15c45.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/firewall4-2025.03.17~b6e51575-r2.apk",
+    "sha256": "ad09cfe9de2a2e1b3371648e593840b3ed78841bdb9179b6fa7a11c9ae7e42a3"
+  },
+  {
+    "name": "fstools",
+    "version": "2026.05.23~16718b6e-r1",
+    "file": "fstools-2026.05.23~16718b6e-r1.cb34b7c8.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/fstools-2026.05.23~16718b6e-r1.apk",
+    "sha256": "25dd187af02b7af01f2b38d82679ddffb04bfa816406378f16698f394df1455e"
+  },
+  {
+    "name": "fwtool",
+    "version": "2025.10.03~04cd252e-r1",
+    "file": "fwtool-2025.10.03~04cd252e-r1.7e906342.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/fwtool-2025.10.03~04cd252e-r1.apk",
+    "sha256": "77a17135af44b2c227f9c188d9ff45d4599400c9d1923c9a762b8fe068279262"
+  },
+  {
+    "name": "getrandom",
+    "version": "2025.10.30~6f78fa49-r1",
+    "file": "getrandom-2025.10.30~6f78fa49-r1.c88b99f0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/getrandom-2025.10.30~6f78fa49-r1.apk",
+    "sha256": "b2fd9e9d1c36986c4029f7af9010f77eca96c784eb456b5966b7bc64afa367f3"
+  },
+  {
+    "name": "ip-full",
+    "version": "6.18.0-r2",
+    "file": "ip-full-6.18.0-r2.fb3b15ad.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ip-full-6.18.0-r2.apk",
+    "sha256": "8185ace3253bb6b3a76ff57677736aac346156e8a3b8ac7719aea0323314db9e"
+  },
+  {
+    "name": "jansson4",
+    "version": "2.14.1-r1",
+    "file": "jansson4-2.14.1-r1.dafbea7e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/jansson4-2.14.1-r1.apk",
+    "sha256": "818b5d18f1119c0bacad5aa22a99ba84de643840bae01caa29a6071c0f7ad41d"
+  },
+  {
+    "name": "jshn",
+    "version": "2026.11.02~ff13b89e-r1",
+    "file": "jshn-2026.11.02~ff13b89e-r1.f8ae6e35.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/jshn-2026.11.02~ff13b89e-r1.apk",
+    "sha256": "bb95bbaa7ea9647001dd704f72425fea3ee6d7a4c7569dd46bea1b2405f67498"
+  },
+  {
+    "name": "jsonfilter",
+    "version": "2026.03.16~b9034210-r1",
+    "file": "jsonfilter-2026.03.16~b9034210-r1.96e3c4b2.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/jsonfilter-2026.03.16~b9034210-r1.apk",
+    "sha256": "fcf431dc274eed83488298fd678d4cb96af5cf689541535e55b30f5e14b91986"
+  },
+  {
+    "name": "kmod-crypto-crc32c",
+    "version": "6.12.112-r1",
+    "file": "kmod-crypto-crc32c-6.12.112-r1.0e426fbf.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-crypto-crc32c-6.12.112-r1.apk",
+    "sha256": "fb2b19021a7c9c1d08c481189351deb80b8f1b6d490f0f2dfc208623ad5b079f"
+  },
+  {
+    "name": "kmod-crypto-hash",
+    "version": "6.12.112-r1",
+    "file": "kmod-crypto-hash-6.12.112-r1.bd970fb6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-crypto-hash-6.12.112-r1.apk",
+    "sha256": "9bdbe2152adce11d91676360a5af6fb41b07f1a7fe00626e6ce33f9aea31cd7e"
+  },
+  {
+    "name": "kmod-fs-vfat",
+    "version": "6.12.112-r1",
+    "file": "kmod-fs-vfat-6.12.112-r1.ae41ac44.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-fs-vfat-6.12.112-r1.apk",
+    "sha256": "ca02a24e93b88a976eeb87b11f36cc1c70c98304bcb4dbef9cf27172b4ecc71f"
+  },
+  {
+    "name": "kmod-inet-diag",
+    "version": "6.12.112-r1",
+    "file": "kmod-inet-diag-6.12.112-r1.3588551d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-inet-diag-6.12.112-r1.apk",
+    "sha256": "84475644146ff155eff2c861825029f93eee9b7164921f6039f52fe7910ba225"
+  },
+  {
+    "name": "kmod-lib-crc32c",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-crc32c-6.12.112-r1.9069185d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-crc32c-6.12.112-r1.apk",
+    "sha256": "decf23e90f184c39edcee93594d35b4bff762073a6b9a2fae27c26f0460e9af7"
+  },
+  {
+    "name": "kmod-nf-conntrack",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-conntrack-6.12.112-r1.8268afe6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-conntrack-6.12.112-r1.apk",
+    "sha256": "7430bd9e167eefd580ba87f3a88b50cbda0f3b9c2b1eecd51d24ddf45a2548f9"
+  },
+  {
+    "name": "kmod-nf-conntrack-netlink",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-conntrack-netlink-6.12.112-r1.a5cccf2b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-conntrack-netlink-6.12.112-r1.apk",
+    "sha256": "fde9ebc048a266c964e0d89ad292e20093e9cca6394f85bac31b9f93bd323e75"
+  },
+  {
+    "name": "kmod-nf-conntrack6",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-conntrack6-6.12.112-r1.544a06ce.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-conntrack6-6.12.112-r1.apk",
+    "sha256": "280f4d3ca14cb2b917ca7fb6f8060685a7b6f431d735248361f92064f0558a4b"
+  },
+  {
+    "name": "kmod-nf-flow",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-flow-6.12.112-r1.a77de77f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-flow-6.12.112-r1.apk",
+    "sha256": "6dbc4ca1ead8b7343df9c1200e1eff630336b04c8db4c9fd5ac8e009847e24a7"
+  },
+  {
+    "name": "kmod-nf-log",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-log-6.12.112-r1.534ef58d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-log-6.12.112-r1.apk",
+    "sha256": "173d8e4aace46f19d01e6121f79e8c77449010b01a2d645eed8d11d726b602db"
+  },
+  {
+    "name": "kmod-nf-log6",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-log6-6.12.112-r1.7cbdcb02.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-log6-6.12.112-r1.apk",
+    "sha256": "38440a7f2b15efbe6ed1c028a712380a87eb8ea946d1c4322052f1f117f42a18"
+  },
+  {
+    "name": "kmod-nf-nat",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-nat-6.12.112-r1.c760e5ea.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-nat-6.12.112-r1.apk",
+    "sha256": "db42c92c1faaa962c2157914d3c3fd747ff1cf447a2ed3b3882d4b03c3b81920"
+  },
+  {
+    "name": "kmod-nf-reject",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-reject-6.12.112-r1.0b8525d8.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-reject-6.12.112-r1.apk",
+    "sha256": "bbd5e5d1a9c87d08226c9761cc530c0ce6991b5103136f09684429f001d3271e"
+  },
+  {
+    "name": "kmod-nf-reject6",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-reject6-6.12.112-r1.0f255edc.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-reject6-6.12.112-r1.apk",
+    "sha256": "cbf95c7f1359cedf7e92121bcd6eeaf8ce49e77d97885cf931eb5e0b62804a2e"
+  },
+  {
+    "name": "kmod-nf-socket",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-socket-6.12.112-r1.a88564eb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-socket-6.12.112-r1.apk",
+    "sha256": "5404406f218028da96b2b2f55cdd7900cb191ac3148f5ee6fd043b0353dfbc09"
+  },
+  {
+    "name": "kmod-nf-tproxy",
+    "version": "6.12.112-r1",
+    "file": "kmod-nf-tproxy-6.12.112-r1.a4a7cd46.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nf-tproxy-6.12.112-r1.apk",
+    "sha256": "96f4c32f99176865b7b8047e26c189f72b3fd2c765723e8c7c6d753911652ded"
+  },
+  {
+    "name": "kmod-nfnetlink",
+    "version": "6.12.112-r1",
+    "file": "kmod-nfnetlink-6.12.112-r1.f92e22ef.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nfnetlink-6.12.112-r1.apk",
+    "sha256": "95837dd32cf450cd8618bdcf2ffe2b9a59d2972610f24717be2d1d8b94e06c99"
+  },
+  {
+    "name": "kmod-nft-core",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-core-6.12.112-r1.9f978279.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-core-6.12.112-r1.apk",
+    "sha256": "5ef5b3042439ad17098f0e4f0b98037c3aea51430eabb8b90f5deb6665b88d95"
+  },
+  {
+    "name": "kmod-nft-fib",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-fib-6.12.112-r1.1de3cc3f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-fib-6.12.112-r1.apk",
+    "sha256": "9f82e64dbd184d699e1a8dc5d7192b725a6f9a8f258078e5e3bf6b971cc25bd2"
+  },
+  {
+    "name": "kmod-nft-nat",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-nat-6.12.112-r1.6dcbc75e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-nat-6.12.112-r1.apk",
+    "sha256": "c795bf4c9b3d6ed671fea738d04aac26a2bc6829c1bd8dbce6fa81c91cd24457"
+  },
+  {
+    "name": "kmod-nft-offload",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-offload-6.12.112-r1.6e1b6693.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-offload-6.12.112-r1.apk",
+    "sha256": "9640a00ff33286fe157d766ad611a38549124f01c092d4d9e8863e34895f3f9c"
+  },
+  {
+    "name": "kmod-nft-socket",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-socket-6.12.112-r1.3a8f93c6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-socket-6.12.112-r1.apk",
+    "sha256": "82cce25c3a008cf5e7c5fdef1a9bc406e2259cc92ba8dfba9910576e574339a0"
+  },
+  {
+    "name": "kmod-nft-tproxy",
+    "version": "6.12.112-r1",
+    "file": "kmod-nft-tproxy-6.12.112-r1.b7e97d9c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nft-tproxy-6.12.112-r1.apk",
+    "sha256": "4e44f171dc764cdb18e875bbcb5a615a5350179e4b0e9a85065caabe51dd3ef5"
+  },
+  {
+    "name": "kmod-nls-base",
+    "version": "6.12.112-r1",
+    "file": "kmod-nls-base-6.12.112-r1.52e90ffb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nls-base-6.12.112-r1.apk",
+    "sha256": "6dae3a93caaca95a0171612e7b34e056d849976faed60c854b653681d648c7ba"
+  },
+  {
+    "name": "kmod-nls-cp437",
+    "version": "6.12.112-r1",
+    "file": "kmod-nls-cp437-6.12.112-r1.9188e998.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nls-cp437-6.12.112-r1.apk",
+    "sha256": "208eded8c1de0ff54b66d68df30e0fa47cca8ec84c6c528d99260acfa599da6a"
+  },
+  {
+    "name": "kmod-nls-iso8859-1",
+    "version": "6.12.112-r1",
+    "file": "kmod-nls-iso8859-1-6.12.112-r1.61cbf0d7.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nls-iso8859-1-6.12.112-r1.apk",
+    "sha256": "39796fb4b1d45de458c719f2f78d4bf962103686972a2c6e8febf7c5721ead41"
+  },
+  {
+    "name": "kmod-nls-utf8",
+    "version": "6.12.112-r1",
+    "file": "kmod-nls-utf8-6.12.112-r1.9640e0e9.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-nls-utf8-6.12.112-r1.apk",
+    "sha256": "646377d448cd6cff716e10bf3f9388d3c1e247b21c5443645402727e2c429888"
+  },
+  {
+    "name": "kmod-tun",
+    "version": "6.12.112-r1",
+    "file": "kmod-tun-6.12.112-r1.13b318c4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-tun-6.12.112-r1.apk",
+    "sha256": "cf50e6c6a97f086810871daefae92cf18b0f3bc0da89550abd9c6e9887eab7ab"
+  },
+  {
+    "name": "libblkid1",
+    "version": "2.41.5-r1",
+    "file": "libblkid1-2.41.5-r1.24dc4560.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libblkid1-2.41.5-r1.apk",
+    "sha256": "26d92c6f49532b361dfff984a950301269137dfae229ce2d4de64b1bf016297c"
+  },
+  {
+    "name": "libblobmsg-json20260213",
+    "version": "2026.11.02~ff13b89e-r1",
+    "file": "libblobmsg-json20260213-2026.11.02~ff13b89e-r1.335fe25e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libblobmsg-json20260213-2026.11.02~ff13b89e-r1.apk",
+    "sha256": "cb803f15bce6987d2aa0a2cc845033b61db339b19f147106dc8cfe98b67918d1"
+  },
+  {
+    "name": "libbpf1",
+    "version": "1.6.2-r1",
+    "file": "libbpf1-1.6.2-r1.619fc530.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libbpf1-1.6.2-r1.apk",
+    "sha256": "e4293c51c3645e79c5fc70374a5dcd0d48426614fcd5778b2db4e325c075b0b7"
+  },
+  {
+    "name": "libcurl4",
+    "version": "8.23.0-r1",
+    "file": "libcurl4-8.23.0-r1.44998b53.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/libcurl4-8.23.0-r1.apk",
+    "sha256": "a37e2a319cadd66b3744523f7593303370ab811e924a388d58baaaa6ad90c1d7"
+  },
+  {
+    "name": "libelf1",
+    "version": "0.192-r1",
+    "file": "libelf1-0.192-r1.15408fb7.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libelf1-0.192-r1.apk",
+    "sha256": "e35f22c9bd2dab680f6a0bb5c2d5dcf65a9b887fe8cd150e19cbb55c7a35c14f"
+  },
+  {
+    "name": "libgcc1",
+    "version": "14.3.0-r5",
+    "file": "libgcc1-14.3.0-r5.07cd4958.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/libgcc1-14.3.0-r5.apk",
+    "sha256": "c366a1f24fff7dcfd8d5de0faa31892644ddb4c3c642c0bda9e512dbbbf20f25"
+  },
+  {
+    "name": "libgmp10",
+    "version": "6.3.0-r2",
+    "file": "libgmp10-6.3.0-r2.c7f1db1e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libgmp10-6.3.0-r2.apk",
+    "sha256": "83e138d7ec3bcf8ee848a69118463c1d5ac530e7be7041fc52786766581c5d44"
+  },
+  {
+    "name": "libiwinfo-data",
+    "version": "2026.05.26~66bdd1a0-r1",
+    "file": "libiwinfo-data-2026.05.26~66bdd1a0-r1.04bcb7bf.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libiwinfo-data-2026.05.26~66bdd1a0-r1.apk",
+    "sha256": "517a1e72f703799c8b426ddac0ea8251dd719386b2d385b3587df4d325042b7b"
+  },
+  {
+    "name": "libiwinfo20230701",
+    "version": "2026.05.26~66bdd1a0-r1",
+    "file": "libiwinfo20230701-2026.05.26~66bdd1a0-r1.a22a71a0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libiwinfo20230701-2026.05.26~66bdd1a0-r1.apk",
+    "sha256": "ae186b9e5595ec5e3c8ff88681821d677d70303a69fca9f36fab087de8bc478e"
+  },
+  {
+    "name": "libjson-c5",
+    "version": "0.18-r1",
+    "file": "libjson-c5-0.18-r1.8eaaba16.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libjson-c5-0.18-r1.apk",
+    "sha256": "cec919e9d8ad2013a6ee867ea42ffe4396703a5caa5371ac2f0d83299f6c8ed9"
+  },
+  {
+    "name": "libjson-script20260213",
+    "version": "2026.11.02~ff13b89e-r1",
+    "file": "libjson-script20260213-2026.11.02~ff13b89e-r1.567f8115.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libjson-script20260213-2026.11.02~ff13b89e-r1.apk",
+    "sha256": "5e1de2afde145d3539701fa5a6d50aedd0c699c3600c2fb10a4984799977700b"
+  },
+  {
+    "name": "liblua5.1.5",
+    "version": "5.1.5-r11",
+    "file": "liblua5.1.5-5.1.5-r11.d4890919.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/liblua5.1.5-5.1.5-r11.apk",
+    "sha256": "3e46c5db416841f374e0402175f0dba25dde6ac01d5b39f9799b53c316e31686"
+  },
+  {
+    "name": "liblucihttp-lua",
+    "version": "2023.03.15~9b5b683f-r1",
+    "file": "liblucihttp-lua-2023.03.15~9b5b683f-r1.6bc3e540.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp-lua-2023.03.15~9b5b683f-r1.apk",
+    "sha256": "92d900c41fe944acb5ab6b5467538ea67a851bce4d5805fc5204b08247a7fab8",
+    "snapshot": "payloads/liblucihttp-lua-2023.03.15~9b5b683f-r1.6bc3e540.apk"
+  },
+  {
+    "name": "liblucihttp-ucode",
+    "version": "2023.03.15~9b5b683f-r1",
+    "file": "liblucihttp-ucode-2023.03.15~9b5b683f-r1.21984db2.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp-ucode-2023.03.15~9b5b683f-r1.apk",
+    "sha256": "da08161c72e1e535ece394dd8d97b1ea22fc67af133ae834e2fd7d37c42c5045",
+    "snapshot": "payloads/liblucihttp-ucode-2023.03.15~9b5b683f-r1.21984db2.apk"
+  },
+  {
+    "name": "liblucihttp0",
+    "version": "2023.03.15~9b5b683f-r1",
+    "file": "liblucihttp0-2023.03.15~9b5b683f-r1.8c3a7fde.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp0-2023.03.15~9b5b683f-r1.apk",
+    "sha256": "b6361946ae9f5721d2c55800092010c983a4a37e915160e288bef72768f80367",
+    "snapshot": "payloads/liblucihttp0-2023.03.15~9b5b683f-r1.8c3a7fde.apk"
+  },
+  {
+    "name": "libmbedtls21",
+    "version": "3.6.7-r1",
+    "file": "libmbedtls21-3.6.7-r1.fd3e4cd7.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libmbedtls21-3.6.7-r1.apk",
+    "sha256": "16fa0da94e23a44870d0c1d9208388bf5442a9ae3fd0305e759dd51fbbc50274"
+  },
+  {
+    "name": "libmnl0",
+    "version": "1.0.5-r1",
+    "file": "libmnl0-1.0.5-r1.25ba2bbb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libmnl0-1.0.5-r1.apk",
+    "sha256": "303f2b58887464eda3ec27a212b3450dd80aa1e387f733ebec2c903156747cf1"
+  },
+  {
+    "name": "libncurses6",
+    "version": "6.4-r3",
+    "file": "libncurses6-6.4-r3.87e22d42.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libncurses6-6.4-r3.apk",
+    "sha256": "4590800f8c0209a723c2cce150144e264461996885b7f1f82581f32b3f342637"
+  },
+  {
+    "name": "libnetfilter-conntrack3",
+    "version": "1.1.0-r1",
+    "file": "libnetfilter-conntrack3-1.1.0-r1.9a2ea78a.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libnetfilter-conntrack3-1.1.0-r1.apk",
+    "sha256": "ae514d72c15ce8f0f2415c329dab1f82f3989679a4bfed23dd44faceb2635e5e"
+  },
+  {
+    "name": "libnettle8",
+    "version": "3.10.2-r1",
+    "file": "libnettle8-3.10.2-r1.e2dec8d5.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libnettle8-3.10.2-r1.apk",
+    "sha256": "3241beb238c9a25fe8cd386c84ff259d3a4a30ad0f7ff9c7f60339d09c634d37"
+  },
+  {
+    "name": "libnfnetlink0",
+    "version": "1.0.2-r1",
+    "file": "libnfnetlink0-1.0.2-r1.48b045c4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libnfnetlink0-1.0.2-r1.apk",
+    "sha256": "cc2b1276c2f8f65f3417474a68c8d2dcc4076484a502ab343777a734a82e6fe8"
+  },
+  {
+    "name": "libnftnl11",
+    "version": "1.3.1-r1",
+    "file": "libnftnl11-1.3.1-r1.7af0103c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libnftnl11-1.3.1-r1.apk",
+    "sha256": "468bf726194be48b3a6f892c15587a0e6c24f7568ec359a9d5920c92ba6260d5"
+  },
+  {
+    "name": "libnghttp2-14",
+    "version": "1.70.0-r1",
+    "file": "libnghttp2-14-1.70.0-r1.bf1ada22.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/libnghttp2-14-1.70.0-r1.apk",
+    "sha256": "632d86dc9ecd68248a9c9db622e5703223bbf3760bb16680ad1eed1ca1768f09"
+  },
+  {
+    "name": "libnl-tiny1",
+    "version": "2025.12.02~40493a65-r1",
+    "file": "libnl-tiny1-2025.12.02~40493a65-r1.6f2c00be.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libnl-tiny1-2025.12.02~40493a65-r1.apk",
+    "sha256": "f78ad41db1fc0bf3600e3a4dc93551613527960d1c652b137833e6fd105353e2"
+  },
+  {
+    "name": "libpthread",
+    "version": "1.2.5-r5",
+    "file": "libpthread-1.2.5-r5.9c02587b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/libpthread-1.2.5-r5.apk",
+    "sha256": "88d8cb6506d471d963ac2a52f8d1c60a7e7d23e4745e33a17ae9219d7ebaf703"
+  },
+  {
+    "name": "libreadline8",
+    "version": "8.3-r1",
+    "file": "libreadline8-8.3-r1.ab524c63.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libreadline8-8.3-r1.apk",
+    "sha256": "092f5b89bfcc7d17483c7fc26bc1dd7de43e3d5d1e58427e0db77aeb5d4171da"
+  },
+  {
+    "name": "librt",
+    "version": "1.2.5-r5",
+    "file": "librt-1.2.5-r5.6bae73c1.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/librt-1.2.5-r5.apk",
+    "sha256": "69accf303c16eff5b1d9b30e40108fffebe1c529daf69db7dcf664618ddbcb59"
+  },
+  {
+    "name": "libruby3.4",
+    "version": "3.4.13-r1",
+    "file": "libruby3.4-3.4.13-r1.1db69cf5.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/libruby3.4-3.4.13-r1.apk",
+    "sha256": "cd1af3cf0d07bee1d34bc61b9822c4a5c39419580bd4c3b1c4e55ca39a517bee"
+  },
+  {
+    "name": "libubox20260213",
+    "version": "2026.11.02~ff13b89e-r1",
+    "file": "libubox20260213-2026.11.02~ff13b89e-r1.7d281a1b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libubox20260213-2026.11.02~ff13b89e-r1.apk",
+    "sha256": "604bd43f214e8c0776415ffd936105804440503f70fe81acb4e584728bfbf71c"
+  },
+  {
+    "name": "libubus-lua",
+    "version": "2026.06.28~24864e78-r2",
+    "file": "libubus-lua-2026.06.28~24864e78-r2.08544d33.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libubus-lua-2026.06.28~24864e78-r2.apk",
+    "sha256": "cc66ea99bc6b6009b755044794916b89aa6a2982cfa4ad27be3f37fc3cdbab01"
+  },
+  {
+    "name": "libubus20251202",
+    "version": "2026.06.28~24864e78-r2",
+    "file": "libubus20251202-2026.06.28~24864e78-r2.c6e681a9.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libubus20251202-2026.06.28~24864e78-r2.apk",
+    "sha256": "cc6852aa2dccbcaa4a0d2051c1eaed18b30d5197403d0affdc41887e3c405ca5"
+  },
+  {
+    "name": "libuci20250120",
+    "version": "2025.12.02~66127cd7-r1",
+    "file": "libuci20250120-2025.12.02~66127cd7-r1.e976b77c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libuci20250120-2025.12.02~66127cd7-r1.apk",
+    "sha256": "6016fb900065097991d8c3e75aa8bd2fd0368f227a0ff484960afbf098b609f1"
+  },
+  {
+    "name": "libuclient20201210",
+    "version": "2026.06.07~daad21fa-r1",
+    "file": "libuclient20201210-2026.06.07~daad21fa-r1.1a921fe4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libuclient20201210-2026.06.07~daad21fa-r1.apk",
+    "sha256": "4849f8bf69e1ee5c378e9692153f11c2041f730a0da30ca8070da341ec43193c"
+  },
+  {
+    "name": "libucode20230711",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "libucode20230711-2026.07.09~b885dd0f-r3.4e30b15b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libucode20230711-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "044de427368c4cbf0f0590433b279d885400c0c4f0caa20bc94531a82a151da9"
+  },
+  {
+    "name": "libudebug",
+    "version": "2026.01.16~875e1a7a",
+    "file": "libudebug-2026.01.16~875e1a7a.7b832d5c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libudebug-2026.01.16~875e1a7a.apk",
+    "sha256": "1d08fcb248a8f283688f6c3c6fa793c4aaa39ef759a837f9683dbcdecc06d1eb"
+  },
+  {
+    "name": "libustream-mbedtls20201210",
+    "version": "2026.03.01~99f1c0db-r1",
+    "file": "libustream-mbedtls20201210-2026.03.01~99f1c0db-r1.14ab7925.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libustream-mbedtls20201210-2026.03.01~99f1c0db-r1.apk",
+    "sha256": "820f47332026d6f5ba3fec89fe0c5c6193a94812a4d5a018bb8ef0a3123e7ebe"
+  },
+  {
+    "name": "libuuid1",
+    "version": "2.41.5-r1",
+    "file": "libuuid1-2.41.5-r1.ac4adca6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libuuid1-2.41.5-r1.apk",
+    "sha256": "f0f6e9ebd05e702e9ac3311ae5275a1228a3b0daf25390addb440b3b02e8956d"
+  },
+  {
+    "name": "libyaml",
+    "version": "0.2.5-r2",
+    "file": "libyaml-0.2.5-r2.3121ae17.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/libyaml-0.2.5-r2.apk",
+    "sha256": "495d517fe854187dc283598ebe87499a4a74d49fc43380951dfcfc92323cb822"
+  },
+  {
+    "name": "logd",
+    "version": "2025.10.30~6f78fa49-r1",
+    "file": "logd-2025.10.30~6f78fa49-r1.cecfd496.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/logd-2025.10.30~6f78fa49-r1.apk",
+    "sha256": "3207693ee5fb0d2ffdcf9fdf54fc9486e8f6c1507c7c96431e03c4968e226225"
+  },
+  {
+    "name": "lua",
+    "version": "5.1.5-r11",
+    "file": "lua-5.1.5-r11.7a0c2c4f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/lua-5.1.5-r11.apk",
+    "sha256": "195a872322fd03c2147c781b0fdca6f53beff1462ee6ac0cfe18a829ae5e282d"
+  },
+  {
+    "name": "luci-app-firewall",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-app-firewall-26.326.69129~cb87fe6.4f15e198.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-app-firewall-26.326.69129~cb87fe6.apk",
+    "sha256": "3583de76b0397f8cb223f14ff8145eb55e68819b870e0769181bd6b55cc01c84",
+    "snapshot": "payloads/luci-app-firewall-26.326.69129~cb87fe6.4f15e198.apk"
+  },
+  {
+    "name": "luci-base",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-base-26.326.69129~cb87fe6.daf86751.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-base-26.326.69129~cb87fe6.apk",
+    "sha256": "2c2a94ed2e924abd3fdcbc25f1204a371c95d27617579e2758656f7a00c097d6",
+    "snapshot": "payloads/luci-base-26.326.69129~cb87fe6.daf86751.apk"
+  },
+  {
+    "name": "luci-compat",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-compat-26.326.69129~cb87fe6.0b445b01.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-compat-26.326.69129~cb87fe6.apk",
+    "sha256": "6d414d0520ba24595d2706626463be4caa8355bb9e95a822c69ca49f3e60709b",
+    "snapshot": "payloads/luci-compat-26.326.69129~cb87fe6.0b445b01.apk"
+  },
+  {
+    "name": "luci-lib-base",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lib-base-26.326.69129~cb87fe6.feb5f072.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-base-26.326.69129~cb87fe6.apk",
+    "sha256": "8478eab7a2267f16ef3bacb03133b6e745252d7113b3f64b482e50ed7360d8cf",
+    "snapshot": "payloads/luci-lib-base-26.326.69129~cb87fe6.feb5f072.apk"
+  },
+  {
+    "name": "luci-lib-ip",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lib-ip-26.326.69129~cb87fe6.2cdde575.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-ip-26.326.69129~cb87fe6.apk",
+    "sha256": "0f6c3a4733f6c431c48583abc35c0b064e72b1c17597097d2362c5b6b47b2833",
+    "snapshot": "payloads/luci-lib-ip-26.326.69129~cb87fe6.2cdde575.apk"
+  },
+  {
+    "name": "luci-lib-jsonc",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lib-jsonc-26.326.69129~cb87fe6.69fd3bc5.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-jsonc-26.326.69129~cb87fe6.apk",
+    "sha256": "877d75707c5abd9cc996308299c035ede53102a06c6066728b0724054c93909c",
+    "snapshot": "payloads/luci-lib-jsonc-26.326.69129~cb87fe6.69fd3bc5.apk"
+  },
+  {
+    "name": "luci-lib-nixio",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lib-nixio-26.326.69129~cb87fe6.b667e627.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-nixio-26.326.69129~cb87fe6.apk",
+    "sha256": "01b8417344c071e0fbf88f8879b4f8cde1a29d38f92dfa473e2a433ba80228f6",
+    "snapshot": "payloads/luci-lib-nixio-26.326.69129~cb87fe6.b667e627.apk"
+  },
+  {
+    "name": "luci-lib-uqr",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lib-uqr-26.326.69129~cb87fe6.a4399598.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-uqr-26.326.69129~cb87fe6.apk",
+    "sha256": "0845435d82ea6d42a42244c7689337ce32cb5aeb338f4dd1cefe37ac7bbe1f8c",
+    "snapshot": "payloads/luci-lib-uqr-26.326.69129~cb87fe6.a4399598.apk"
+  },
+  {
+    "name": "luci-lua-runtime",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-lua-runtime-26.326.69129~cb87fe6.ccb3d796.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lua-runtime-26.326.69129~cb87fe6.apk",
+    "sha256": "8f40b8d43ddf8f289a7e6eee700073eb033b64d7a987e24f06b35fb2709a44c7",
+    "snapshot": "payloads/luci-lua-runtime-26.326.69129~cb87fe6.ccb3d796.apk"
+  },
+  {
+    "name": "luci-mod-admin-full",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-mod-admin-full-26.326.69129~cb87fe6.f3c63333.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-admin-full-26.326.69129~cb87fe6.apk",
+    "sha256": "d132a52654fec31bcf3b7e3a545f0eff3f33cfd34167d627ffa3ba553d7324a2",
+    "snapshot": "payloads/luci-mod-admin-full-26.326.69129~cb87fe6.f3c63333.apk"
+  },
+  {
+    "name": "luci-mod-network",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-mod-network-26.326.69129~cb87fe6.c595ca76.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-network-26.326.69129~cb87fe6.apk",
+    "sha256": "abef71a07f4ce6fe83fffdfbc18906451be03300c9402d988adf5e7f34664c21",
+    "snapshot": "payloads/luci-mod-network-26.326.69129~cb87fe6.c595ca76.apk"
+  },
+  {
+    "name": "luci-mod-status",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-mod-status-26.326.69129~cb87fe6.8b7d6305.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-status-26.326.69129~cb87fe6.apk",
+    "sha256": "2d0745567bbda6d9754984e17bac6b5f37c9d3ec7b198fdd287e9f487719c28d",
+    "snapshot": "payloads/luci-mod-status-26.326.69129~cb87fe6.8b7d6305.apk"
+  },
+  {
+    "name": "luci-mod-system",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-mod-system-26.326.69129~cb87fe6.f5e33f4d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-system-26.326.69129~cb87fe6.apk",
+    "sha256": "549de99bebc22188ff692180344acd3b6ff982a74ccb40c9e3a4004d406a598b",
+    "snapshot": "payloads/luci-mod-system-26.326.69129~cb87fe6.f5e33f4d.apk"
+  },
+  {
+    "name": "luci-proto-ipv6",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-proto-ipv6-26.326.69129~cb87fe6.7f7f4c87.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-proto-ipv6-26.326.69129~cb87fe6.apk",
+    "sha256": "8b37fb41950f247fe54070a0d66854579af6e590a00fee94bd3ee6fa617958d0",
+    "snapshot": "payloads/luci-proto-ipv6-26.326.69129~cb87fe6.7f7f4c87.apk"
+  },
+  {
+    "name": "luci-theme-bootstrap",
+    "version": "26.326.69129~cb87fe6",
+    "file": "luci-theme-bootstrap-26.326.69129~cb87fe6.b8302084.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-theme-bootstrap-26.326.69129~cb87fe6.apk",
+    "sha256": "df9856b28d8f5d063dfbafc5f33cadac573496d963461ce96e2abcc61bdd6ec8",
+    "snapshot": "payloads/luci-theme-bootstrap-26.326.69129~cb87fe6.b8302084.apk"
+  },
+  {
+    "name": "netifd",
+    "version": "2026.02.26~cbb83a18-r2",
+    "file": "netifd-2026.02.26~cbb83a18-r2.9f5752b7.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/netifd-2026.02.26~cbb83a18-r2.apk",
+    "sha256": "4bf1c6ef8c287be6e3a55b98e97e3b214f4821dacdbac76f90b8a5a9132b078c"
+  },
+  {
+    "name": "nftables-json",
+    "version": "1.1.6-r2",
+    "file": "nftables-json-1.1.6-r2.de44c668.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/nftables-json-1.1.6-r2.apk",
+    "sha256": "1dac545b4acea41aec5721bce6292a58251ab935e07dd79d6ef3f45270a1769f"
+  },
+  {
+    "name": "odhcp6c",
+    "version": "2026.06.27~10a52220-r3",
+    "file": "odhcp6c-2026.06.27~10a52220-r3.ffd21fe4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/odhcp6c-2026.06.27~10a52220-r3.apk",
+    "sha256": "4d797adadf493fa9599ba886861d518cf3dced45bbafe98f0cd105f55cb2df55"
+  },
+  {
+    "name": "odhcpd-ipv6only",
+    "version": "2026.06.29~5d7be43f-r1",
+    "file": "odhcpd-ipv6only-2026.06.29~5d7be43f-r1.883d26ac.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/odhcpd-ipv6only-2026.06.29~5d7be43f-r1.apk",
+    "sha256": "ffa75525caea25f6f60bd97b0e7041fc88ea4fdc97031a1eedf369f55af2f34a"
+  },
+  {
+    "name": "openwrt-keyring",
+    "version": "2025.12.10~f0670054-r1",
+    "file": "openwrt-keyring-2025.12.10~f0670054-r1.581ee272.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/openwrt-keyring-2025.12.10~f0670054-r1.apk",
+    "sha256": "29823fbeb7ca3b928c68fc31f97b02b5a839cb9c95a444beb4ac2ed26e0a78fb"
+  },
+  {
+    "name": "procd",
+    "version": "2026.03.13~58eb263d-r1",
+    "file": "procd-2026.03.13~58eb263d-r1.04f20bc8.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/procd-2026.03.13~58eb263d-r1.apk",
+    "sha256": "1eace911cf8607f79a7efba5c5fc55305a4f7496fec9168d210aceccb77d0dc9"
+  },
+  {
+    "name": "procd-seccomp",
+    "version": "2026.03.13~58eb263d-r1",
+    "file": "procd-seccomp-2026.03.13~58eb263d-r1.a6de9c6a.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/procd-seccomp-2026.03.13~58eb263d-r1.apk",
+    "sha256": "1d6f089ab5551b2dd70982a5a5fdd37729bdc7c237e72df1d45c33085020f0f9"
+  },
+  {
+    "name": "procd-ujail",
+    "version": "2026.03.13~58eb263d-r1",
+    "file": "procd-ujail-2026.03.13~58eb263d-r1.2c3f2d6c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/procd-ujail-2026.03.13~58eb263d-r1.apk",
+    "sha256": "ca47287e6791fb7b180975ae15f86dd245261edd70032b9b117f3f904672e413"
+  },
+  {
+    "name": "px5g-mbedtls",
+    "version": "13",
+    "file": "px5g-mbedtls-13.2f781840.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/px5g-mbedtls-13.apk",
+    "sha256": "0a890fc1a78a64041a6ac90afb665288631acacac8721c6c6d8194e381598e34"
+  },
+  {
+    "name": "rpcd",
+    "version": "2026.10.04~d99f703e-r1",
+    "file": "rpcd-2026.10.04~d99f703e-r1.c4d59304.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/rpcd-2026.10.04~d99f703e-r1.apk",
+    "sha256": "15f719f0a6498843d09b54e1737ba1d4eeb41c951771e870febaa1997400079b"
+  },
+  {
+    "name": "rpcd-mod-file",
+    "version": "2026.10.04~d99f703e-r1",
+    "file": "rpcd-mod-file-2026.10.04~d99f703e-r1.40e1a41b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/rpcd-mod-file-2026.10.04~d99f703e-r1.apk",
+    "sha256": "4ed3707b82d75f3bdf8d1e5095a00f4a97b206a74323f813c7387f3997ff834e"
+  },
+  {
+    "name": "rpcd-mod-iwinfo",
+    "version": "2026.10.04~d99f703e-r1",
+    "file": "rpcd-mod-iwinfo-2026.10.04~d99f703e-r1.98ca3f99.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/rpcd-mod-iwinfo-2026.10.04~d99f703e-r1.apk",
+    "sha256": "72416c08539aae6ec77b9d269e783203eef7ceba51e2276b9f6c5011e5d0a102"
+  },
+  {
+    "name": "rpcd-mod-luci",
+    "version": "20240305-r1",
+    "file": "rpcd-mod-luci-20240305-r1.eda039fa.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/rpcd-mod-luci-20240305-r1.apk",
+    "sha256": "744e178a32e9ce71889e7f64feef0acd6cd4875e600ca66294936a356829ce73",
+    "snapshot": "payloads/rpcd-mod-luci-20240305-r1.eda039fa.apk"
+  },
+  {
+    "name": "rpcd-mod-ucode",
+    "version": "2026.10.04~d99f703e-r1",
+    "file": "rpcd-mod-ucode-2026.10.04~d99f703e-r1.59d1c67d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/rpcd-mod-ucode-2026.10.04~d99f703e-r1.apk",
+    "sha256": "bfbe8ed9593eb6b80747f0b812972ad02512effeb02abc6ca74530d6750a8d42"
+  },
+  {
+    "name": "ruby",
+    "version": "3.4.13-r1",
+    "file": "ruby-3.4.13-r1.c682e6e0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-3.4.13-r1.apk",
+    "sha256": "4cdb31169c0b9816bc7be6eee01e2dd3c91750d035dae285f9568d777e341439"
+  },
+  {
+    "name": "ruby-bigdecimal",
+    "version": "3.4.13-r1",
+    "file": "ruby-bigdecimal-3.4.13-r1.e1263c38.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-bigdecimal-3.4.13-r1.apk",
+    "sha256": "c46a3e176ae77c9d3745aa0a2d7f643e248b6894f9c696d2d9c5ccd8c99718d3"
+  },
+  {
+    "name": "ruby-date",
+    "version": "3.4.13-r1",
+    "file": "ruby-date-3.4.13-r1.04092684.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-date-3.4.13-r1.apk",
+    "sha256": "70fe096bfc9cbc7a0ec818e6f063cbf0e1f587b15193e987a86841dabf039784"
+  },
+  {
+    "name": "ruby-digest",
+    "version": "3.4.13-r1",
+    "file": "ruby-digest-3.4.13-r1.003c93c0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-digest-3.4.13-r1.apk",
+    "sha256": "db19623fd7314978b1920b86000cde2a3a23ea60064e21a5dac1d75c282340b3"
+  },
+  {
+    "name": "ruby-enc",
+    "version": "3.4.13-r1",
+    "file": "ruby-enc-3.4.13-r1.a6a679cb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-enc-3.4.13-r1.apk",
+    "sha256": "055e02361d2cc6e3ca3dc5ea6f64743a5216a3f3a8086fb59291e0415a20b565"
+  },
+  {
+    "name": "ruby-pstore",
+    "version": "3.4.13-r1",
+    "file": "ruby-pstore-3.4.13-r1.6a93eda8.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-pstore-3.4.13-r1.apk",
+    "sha256": "8189c6c42eb96eb4d80eefce838f5b6494b8a08689c9df5eef025b3e92da2b34"
+  },
+  {
+    "name": "ruby-psych",
+    "version": "3.4.13-r1",
+    "file": "ruby-psych-3.4.13-r1.47eb4e4c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-psych-3.4.13-r1.apk",
+    "sha256": "3c1271c2fa586987fb3296b072af2a8f2be2c8e4a3167f11a3c3ac7969c4ab0f"
+  },
+  {
+    "name": "ruby-stringio",
+    "version": "3.4.13-r1",
+    "file": "ruby-stringio-3.4.13-r1.49a58771.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-stringio-3.4.13-r1.apk",
+    "sha256": "c65dd20bf0927918472450161ee026db8272f1f3b3a64719f1acf25136654f44"
+  },
+  {
+    "name": "ruby-yaml",
+    "version": "3.4.13-r1",
+    "file": "ruby-yaml-3.4.13-r1.7019c853.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/ruby-yaml-3.4.13-r1.apk",
+    "sha256": "bc863665d13d238d5771c165c539f22e0f70591f1f8b586439f548edde438faf"
+  },
+  {
+    "name": "tailscale",
+    "version": "1.104.1-r1",
+    "file": "tailscale-1.104.1-r1.c2e1a2e1.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/tailscale-1.104.1-r1.apk",
+    "sha256": "12a8bb860ed2752140de6ef7738d217cffe1908813c5beb8da28d39ab4f0330b"
+  },
+  {
+    "name": "terminfo",
+    "version": "6.4-r3",
+    "file": "terminfo-6.4-r3.cbe64fe6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/terminfo-6.4-r3.apk",
+    "sha256": "59329bcbde4198a8173443a719092b872a2de42a9e863b75e06477ca5a462b67"
+  },
+  {
+    "name": "ubox",
+    "version": "2025.10.30~6f78fa49-r1",
+    "file": "ubox-2025.10.30~6f78fa49-r1.b2eff5c8.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ubox-2025.10.30~6f78fa49-r1.apk",
+    "sha256": "23ecc3c9649beb2f5b7707ca6588f6947518a677d2bce70fe9e4dd4c3230c9c0"
+  },
+  {
+    "name": "ubus",
+    "version": "2026.06.28~24864e78-r2",
+    "file": "ubus-2026.06.28~24864e78-r2.288fccb6.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ubus-2026.06.28~24864e78-r2.apk",
+    "sha256": "3b2b9ca50487aa0eb8b33e8cafc611eaf69aac43672567bc1f5b1e1e8ebb9346"
+  },
+  {
+    "name": "ubusd",
+    "version": "2026.06.28~24864e78-r2",
+    "file": "ubusd-2026.06.28~24864e78-r2.5ee1bf6c.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ubusd-2026.06.28~24864e78-r2.apk",
+    "sha256": "fdb88b36663f64cc67ab125af394a953f8dab94188d2fca4c3dbf9f31818ba38"
+  },
+  {
+    "name": "uci",
+    "version": "2025.12.02~66127cd7-r1",
+    "file": "uci-2025.12.02~66127cd7-r1.15e1d202.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/uci-2025.12.02~66127cd7-r1.apk",
+    "sha256": "4f29403c20161aa2c5cbace6a695279e66a731574a71851b92fc498949ba66d1"
+  },
+  {
+    "name": "uclient-fetch",
+    "version": "2026.06.07~daad21fa-r1",
+    "file": "uclient-fetch-2026.06.07~daad21fa-r1.2772a0d4.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/uclient-fetch-2026.06.07~daad21fa-r1.apk",
+    "sha256": "a7e6dcfd6299d8ff9aff9e3a0a9389f2050d80bd7df639d864e13694a18b3e70"
+  },
+  {
+    "name": "ucode",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-2026.07.09~b885dd0f-r3.1bbaebd0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "052f9c546c37a6d58df023b12518798539564f822c15284e5cac143f966c9140"
+  },
+  {
+    "name": "ucode-mod-fs",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-fs-2026.07.09~b885dd0f-r3.9dc8f4f5.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-fs-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "a9f943535b2c927ab2879571a050804f810e2a02971d963526287c223a6f1bcf"
+  },
+  {
+    "name": "ucode-mod-html",
+    "version": "1",
+    "file": "ucode-mod-html-1.bdfe5908.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/ucode-mod-html-1.apk",
+    "sha256": "fa04a182e07fc90bd8a85fe8cfb550ff95d429df7eb5a2ffe233c83eb62ef2f0",
+    "snapshot": "payloads/ucode-mod-html-1.bdfe5908.apk"
+  },
+  {
+    "name": "ucode-mod-log",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-log-2026.07.09~b885dd0f-r3.0e082246.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-log-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "e569d4cdd654b57f997269329cdd9d6d80b9c1fcb4da9d917e8fdd77dba28cd0"
+  },
+  {
+    "name": "ucode-mod-lua",
+    "version": "1",
+    "file": "ucode-mod-lua-1.74e9e7f0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/ucode-mod-lua-1.apk",
+    "sha256": "866c54882a4a9e8057d1fb14c13c537b80f67dfe9059bd6851997d9e7302be8e",
+    "snapshot": "payloads/ucode-mod-lua-1.74e9e7f0.apk"
+  },
+  {
+    "name": "ucode-mod-math",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-math-2026.07.09~b885dd0f-r3.0aa296eb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-math-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "e8925659b948b338f718413ff5db803b0a7b37bfd28153542662a5e4622336e2"
+  },
+  {
+    "name": "ucode-mod-ubus",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-ubus-2026.07.09~b885dd0f-r3.c739b11f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-ubus-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "5709e47fbd84d31432094f16ef7eec8c6d4f0e9479da1247e837e71caa8d49cd"
+  },
+  {
+    "name": "ucode-mod-uci",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-uci-2026.07.09~b885dd0f-r3.4ac0b348.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-uci-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "0f47a1d9a4df18eef97db8f720fc7695b236dd2996fdcce665a5eb8052a40741"
+  },
+  {
+    "name": "ucode-mod-uloop",
+    "version": "2026.07.09~b885dd0f-r3",
+    "file": "ucode-mod-uloop-2026.07.09~b885dd0f-r3.72b90d96.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/ucode-mod-uloop-2026.07.09~b885dd0f-r3.apk",
+    "sha256": "757f36dc27686384be383f78e3bd430a1135baf19d969667d0167c770fb9b8ab"
+  },
+  {
+    "name": "uhttpd",
+    "version": "2026.11.05~93b05e0b-r1",
+    "file": "uhttpd-2026.11.05~93b05e0b-r1.bd6efbb1.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/uhttpd-2026.11.05~93b05e0b-r1.apk",
+    "sha256": "ebbe84c1725075431c0d1b97e28eeddc5950b1e3f5fd948123b56dafea931a4b"
+  },
+  {
+    "name": "uhttpd-mod-ubus",
+    "version": "2026.11.05~93b05e0b-r1",
+    "file": "uhttpd-mod-ubus-2026.11.05~93b05e0b-r1.b7bd7006.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/uhttpd-mod-ubus-2026.11.05~93b05e0b-r1.apk",
+    "sha256": "bb6af9cac266689b72f48efcb1e6bdf8c532d2c8c9f164f5fa79d8cc43956dac"
+  },
+  {
+    "name": "unzip",
+    "version": "6.0-r9",
+    "file": "unzip-6.0-r9.3fe75574.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/unzip-6.0-r9.apk",
+    "sha256": "3806d65e7752b9a48057da762cb9ea3e8d44bd6ad94a8351235827763ec409a2"
+  },
+  {
+    "name": "urandom-seed",
+    "version": "3",
+    "file": "urandom-seed-3.f1d40bc3.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/urandom-seed-3.apk",
+    "sha256": "f07cb61050b9e94cb1fb44cbd08039d4f1cc3968c8574fc44f23ffcce37bb388"
+  },
+  {
+    "name": "urngd",
+    "version": "2025.10.03~f17e33d9-r1",
+    "file": "urngd-2025.10.03~f17e33d9-r1.2da5cbcb.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/urngd-2025.10.03~f17e33d9-r1.apk",
+    "sha256": "16040d6bbe4e741c23b111803b38e06cdad38455f69b37f7f07525da4570659f"
+  },
+  {
+    "name": "usign",
+    "version": "2025.10.03~c4c72b1b-r1",
+    "file": "usign-2025.10.03~c4c72b1b-r1.95155388.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/usign-2025.10.03~c4c72b1b-r1.apk",
+    "sha256": "27ed6ddb1f6e067106a92117b97e669adef47852f9906edaa3d0f96057cd5564"
+  },
+  {
+    "name": "zlib",
+    "version": "1.3.1-r1",
+    "file": "zlib-1.3.1-r1.6601eb27.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/zlib-1.3.1-r1.apk",
+    "sha256": "f809148739975731b82f6d034a5b2d93a31805d5e7120054dcb2b0dded7be177"
+  },
+  {
+    "name": "block-mount",
+    "version": "2026.05.23~16718b6e-r1",
+    "file": "block-mount-2026.05.23~16718b6e-r1.6e0ee7d0.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/packages/block-mount-2026.05.23~16718b6e-r1.apk",
+    "sha256": "f553777e88ff67b2b13031f21ee2488ed21efe0f2391c86e03adec33282411b6"
+  },
+  {
+    "name": "btrfs-progs",
+    "version": "6.11-r3",
+    "file": "btrfs-progs-6.11-r3.94ec5853.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/btrfs-progs-6.11-r3.apk",
+    "sha256": "64d7ac5ef704a435734d0ba8b37074ef81ac3e627643fac032dda93f293bc704"
+  },
+  {
+    "name": "kmod",
+    "version": "32-r1",
+    "file": "kmod-32-r1.61291609.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/kmod-32-r1.apk",
+    "sha256": "7605f51186935464596cd05f3d4fa7fdb06000a5d6b28042fc02161b272a3c66"
+  },
+  {
+    "name": "kmod-crypto-acompress",
+    "version": "6.12.112-r1",
+    "file": "kmod-crypto-acompress-6.12.112-r1.1e86f918.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-crypto-acompress-6.12.112-r1.apk",
+    "sha256": "19762d1ea7adcbe3ee1aea53352283c824341fabfe03b3d2c803f297fecf8ca8"
+  },
+  {
+    "name": "kmod-crypto-blake2b",
+    "version": "6.12.112-r1",
+    "file": "kmod-crypto-blake2b-6.12.112-r1.10ceb45b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-crypto-blake2b-6.12.112-r1.apk",
+    "sha256": "2d5e4cc0aec65ae0e861e20a2c81ba51eeb07e20d6b2b592fd0e19b78ae9f48a"
+  },
+  {
+    "name": "kmod-crypto-xxhash",
+    "version": "6.12.112-r1",
+    "file": "kmod-crypto-xxhash-6.12.112-r1.1f33c1d7.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-crypto-xxhash-6.12.112-r1.apk",
+    "sha256": "9b07db5a5d89518af0927e80ec20b823c98ec78f7cdc7c6fdfa22d30c61daf85"
+  },
+  {
+    "name": "kmod-fs-btrfs",
+    "version": "6.12.112-r1",
+    "file": "kmod-fs-btrfs-6.12.112-r1.edb528cd.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-fs-btrfs-6.12.112-r1.apk",
+    "sha256": "5d4cc32522e2b94db244f8a823ad6180ae8f40badee1c4932f4249e8f0b12cdb"
+  },
+  {
+    "name": "kmod-lib-lzo",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-lzo-6.12.112-r1.a5b1fa26.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-lzo-6.12.112-r1.apk",
+    "sha256": "154a612865e3bfeacd3c114e5ff3a696e4b06a5492f44b627a004a892a198481"
+  },
+  {
+    "name": "kmod-lib-raid6",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-raid6-6.12.112-r1.98b3b667.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-raid6-6.12.112-r1.apk",
+    "sha256": "972a02a57315ce0d6a77e5051f4f1e4dacd4c79caf7f966ca601654dc2361639"
+  },
+  {
+    "name": "kmod-lib-xor",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-xor-6.12.112-r1.6a617d56.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-xor-6.12.112-r1.apk",
+    "sha256": "c4f273387682251ebc8b0f8eaf81ae009154586ea79036d93cfb17a407cb8227"
+  },
+  {
+    "name": "kmod-lib-xxhash",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-xxhash-6.12.112-r1.1dfec27e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-xxhash-6.12.112-r1.apk",
+    "sha256": "9362f1305646fa9e484ed8323f901f953f1f8fda2b79f1442f6a47cc2bcb4ae2"
+  },
+  {
+    "name": "kmod-lib-zlib-deflate",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-zlib-deflate-6.12.112-r1.9c54272f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-zlib-deflate-6.12.112-r1.apk",
+    "sha256": "595a1d9d81851855f493a7e4fbe9d13091e88604b179c847e0c4b38766faf54a"
+  },
+  {
+    "name": "kmod-lib-zlib-inflate",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-zlib-inflate-6.12.112-r1.83175c2f.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-zlib-inflate-6.12.112-r1.apk",
+    "sha256": "a2db4dcb44497e2e8146d0226b73ec9a22c626fc070917b68952e55f1f802810"
+  },
+  {
+    "name": "kmod-lib-zstd",
+    "version": "6.12.112-r1",
+    "file": "kmod-lib-zstd-6.12.112-r1.d9242387.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398/kmod-lib-zstd-6.12.112-r1.apk",
+    "sha256": "aa4f2e3255bed71d987906a3f25541ce5da9186694cf8e45198cec3f0c6dbf6c"
+  },
+  {
+    "name": "libattr",
+    "version": "2.5.2-r3",
+    "file": "libattr-2.5.2-r3.6d85d822.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/libattr-2.5.2-r3.apk",
+    "sha256": "173a6bdebf73f0555df5172891f3e4e0c415d228ff1c4958fd438fc94300c42c"
+  },
+  {
+    "name": "liblzo2",
+    "version": "2.10-r5",
+    "file": "liblzo2-2.10-r5.c7bab4fd.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/liblzo2-2.10-r5.apk",
+    "sha256": "b2910c7e485662bd29ad14440f145d2e067cc6e341ef4255b580a05dda801943"
+  },
+  {
+    "name": "libmount1",
+    "version": "2.41.5-r1",
+    "file": "libmount1-2.41.5-r1.31d41162.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libmount1-2.41.5-r1.apk",
+    "sha256": "6f7df0e76f8ed8d975f6dd030b340a4c3bff81302baf6dceaf2f1a37df6e5450"
+  }
+]

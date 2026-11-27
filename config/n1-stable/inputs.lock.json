@@ -1,0 +1,48 @@
+{
+  "openwrt": "25.12.6",
+  "ophub_base_commit": "30551662cadb27d89c92e4f470337fff5d7d30ab",
+  "gpg_fingerprint": "8A8BC12F46B836C0F9CDB36F1D53D1877742E911",
+  "kernel_release": "6.12.119-ophub",
+  "assets": [
+    {
+      "file": "openwrt-imagebuilder-25.12.6-armsr-armv8.Linux-x86_64.tar.zst",
+      "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/openwrt-imagebuilder-25.12.6-armsr-armv8.Linux-x86_64.tar.zst",
+      "sha256": "3d0128148395314c510fe7adfc5996cecec51f3011ea2acc560a9c21772301cf"
+    },
+    {
+      "file": "openwrt-sdk-25.12.6-armsr-armv8_gcc-14.3.0_musl.Linux-x86_64.tar.zst",
+      "url": "https://downloads.openwrt.org/releases/25.12.6/targets/armsr/armv8/openwrt-sdk-25.12.6-armsr-armv8_gcc-14.3.0_musl.Linux-x86_64.tar.zst",
+      "sha256": "cbf3343bc3d6dc6180fc84077b966c13596a79904adaadbfe68409d563b0b596"
+    },
+    {
+      "file": "openclash-source.tar.gz",
+      "url": "https://codeload.github.com/vernesong/OpenClash/tar.gz/e553e82e01c697aefbe1555261a503f425e00ccd",
+      "sha256": "bbdbdbc3959ed55270b42d4a5d04fce835684567bfef35a15a472a3ab84ada6c"
+    },
+    {
+      "file": "sdk-feed-base.tar.gz",
+      "url": "https://codeload.github.com/openwrt/openwrt/tar.gz/64900e756efa667774214f9c6b17c113222e01f7",
+      "sha256": "c80b17d67a75b3a647d82187329bfdbf83b237f895d45b2beae3aad8a73f813a"
+    },
+    {
+      "file": "sdk-feed-packages.tar.gz",
+      "url": "https://codeload.github.com/openwrt/packages/tar.gz/093d551675b1119a06ef224d419905e8d6b2af1a",
+      "sha256": "ee61318a1120f9b74b2a54ba707ad1036094028249747466c591baa024d485bd"
+    },
+    {
+      "file": "sdk-feed-luci.tar.gz",
+      "url": "https://codeload.github.com/openwrt/luci/tar.gz/75a306df84a020c57a631ef5b4c02ace56d93387",
+      "sha256": "9365b8ce335bdc5b41ac12155bbb85a4161b8835a992c4cda44ad73b4660e2d5"
+    },
+    {
+      "file": "6.12.119.tar.gz",
+      "url": "https://github.com/ophub/kernel/releases/download/kernel_stable/6.12.119.tar.gz",
+      "sha256": "ffd8935e45289c12f4e56d48b00ca0d42811535196b65f73bb36320c20c2a8a0"
+    },
+    {
+      "file": "mihomo-linux-arm64-v1.19.34.gz",
+      "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-arm64-v1.19.34.gz",
+      "sha256": "daaf78a6240a282cdfd75bcbf98fe321f6bd52765cc29e79f344191198f0b50f"
+    }
+  ]
+}

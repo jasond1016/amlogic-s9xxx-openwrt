@@ -1,0 +1,49 @@
+name: N1 stable slim image
+
+on:
+  workflow_dispatch:
+    inputs:
+      ssh_public_key:
+        description: 'Initial management ed25519 PUBLIC key (never a private key)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n1-stable-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TZ: Asia/Tokyo
+      N1_SSH_PUBLIC_KEY: ${{ inputs.ssh_public_key }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install runner build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential gawk gettext git \
+            libncurses-dev libssl-dev python3 rsync unzip zstd file curl gnupg \
+            btrfs-progs dosfstools parted uuid-runtime kmod fakeroot
+      - name: Record runner and exact checkout
+        run: |
+          mkdir -p out/n1-stable
+          git rev-parse HEAD > out/n1-stable/checkout.txt
+          dpkg-query -W > out/n1-stable/runner-packages.txt
+          cat /etc/os-release > out/n1-stable/runner-os.txt
+      - name: Build signed userspace and pinned N1 image
+        run: python3 config/n1-stable/build.py
+      - name: Upload image and provenance only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: n1-stable-${{ github.run_id }}
+          path: out/n1-stable/
+          if-no-files-found: error
+          retention-days: 3

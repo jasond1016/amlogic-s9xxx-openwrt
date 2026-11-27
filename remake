@@ -1376,6 +1376,9 @@ loop_make() {
     done
 }
 
+# Optional pinned N1 policy; default upstream behavior is unchanged.
+[[ "${N1_STABLE:-}" == "1" ]] && source "${current_path}/config/n1-stable/pack.sh"
+
 # Show welcome message
 echo -e "${STEPS} Welcome to the OpenWrt Image Builder!"
 echo -e "${INFO} Build server environment: [ Release: ${host_release} / Host: ${arch_info} ] \n"

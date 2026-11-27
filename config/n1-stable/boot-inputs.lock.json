@@ -1,0 +1,27 @@
+[
+  {
+    "file": "bootfs/s905_autoscript",
+    "url": "https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/071eedff06dddda02af68cdde71a1baade3ca0ba/build-armbian/armbian-files/platform-files/amlogic/bootfs/s905_autoscript",
+    "sha256": "61fd96c0eb9913b3eb376c3805a2cda58e55fba69fae9bb8ff794b96daebc7c1"
+  },
+  {
+    "file": "bootfs/s905_autoscript.cmd",
+    "url": "https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/071eedff06dddda02af68cdde71a1baade3ca0ba/build-armbian/armbian-files/platform-files/amlogic/bootfs/s905_autoscript.cmd",
+    "sha256": "ed689a973d32a461f31e9a62cbdde5043c062652c5beb7924839d93da4430627"
+  },
+  {
+    "file": "bootfs/uEnv.txt",
+    "url": "https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/071eedff06dddda02af68cdde71a1baade3ca0ba/build-armbian/armbian-files/platform-files/amlogic/bootfs/uEnv.txt",
+    "sha256": "86947c4c66919c032b838b6e9e6c67a383b75e89a5d651e2d7ca981dd1d39aea"
+  },
+  {
+    "file": "u-boot-n1.bin",
+    "url": "https://raw.githubusercontent.com/ophub/u-boot/dc3cf6eb22617c387ceb5a3751427711c70d6d64/u-boot/amlogic/overload/u-boot-n1.bin",
+    "sha256": "5094d8144688c5fc20424497afb11b04187c9efdf8adf95cd2a9fbbd951b8cfc"
+  },
+  {
+    "file": "bootloader/u-boot-2015-phicomm-n1.bin",
+    "url": "https://raw.githubusercontent.com/ophub/u-boot/dc3cf6eb22617c387ceb5a3751427711c70d6d64/u-boot/amlogic/bootloader/u-boot-2015-phicomm-n1.bin",
+    "sha256": "e8a5d40e7bf76e3f5fcbdfc7f6e65ff1a57b302bcf174a116a2cb9322d88bef9"
+  }
+]
