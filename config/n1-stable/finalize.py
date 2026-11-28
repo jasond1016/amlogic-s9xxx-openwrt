@@ -20,6 +20,37 @@ def remove(path):
         shutil.rmtree(path)
 
 
+def configure_ntp(root):
+    init = root / 'etc/init.d/sysntpd'
+    text = init.read_text()
+    dependency = '\tprocd_set_param file /etc/resolv.conf\n'
+    if dependency in text:
+        return
+    anchor = '\tprocd_set_param respawn\n'
+    if text.count(anchor) != 1:
+        raise RuntimeError('Unexpected sysntpd init script; review resolver dependency patch')
+    # Interface events already reload sysntpd. Let procd detect DNS content
+    # changes and recreate the jail instead of keeping an obsolete bind mount.
+    init.write_text(text.replace(anchor, dependency + anchor))
+
+
+def configure_module_autoload(root, boot, locked):
+    autoload = root / 'etc/modules.d'
+    for path in autoload.iterdir():
+        remove(path)
+    (autoload / '50-n1-netfilter').write_text(''.join(p['name'] + '\n' for p in locked))
+    config = set((boot / 'config-6.12.119-ophub').read_text().splitlines())
+    for name, symbol in (('02-crypto-hash', 'CRYPTO_HASH'),
+                         ('04-crypto-crc32c', 'CRYPTO_CRC32C'),
+                         ('30-fs-btrfs', 'BTRFS_FS'), ('30-fs-vfat', 'VFAT_FS')):
+        path = root / 'etc/modules-boot.d' / name
+        if (path.is_symlink() and not path.exists()
+                and path.readlink() == Path('../modules.d') / name):
+            if f'CONFIG_{symbol}=y' not in config:
+                raise RuntimeError(f'Cannot remove {name}: {symbol} is not built in')
+            path.unlink()
+
+
 def finalize(root, boot, uuid, stage):
     if root.resolve() == Path('/') or not (root / 'etc/openwrt_release').is_file():
         raise RuntimeError('Expected an extracted OpenWrt image tree, not the host root')
@@ -76,6 +107,7 @@ def finalize(root, boot, uuid, stage):
                       "\toption zonename 'Asia/Tokyo'\n\nconfig timeserver 'ntp'\n"
                       "\toption enabled '1'\n\toption enable_server '0'\n"
                       "\tlist server '0.openwrt.pool.ntp.org'\n\tlist server '1.openwrt.pool.ntp.org'\n")
+    configure_ntp(root)
     clash = root / 'etc/config/openclash'
     clash.write_text(re.sub(r"option enable .*", "option enable '0'", clash.read_text()))
     core = root / 'etc/openclash/core/clash_meta'
@@ -109,10 +141,7 @@ def finalize(root, boot, uuid, stage):
         raise RuntimeError('Kernel builtin metadata mismatch')
     (modules / 'modules.order').write_text(''.join(file + '\n' for file in keep))
     subprocess.run(['depmod', '-b', str(root), release], check=True)
-    autoload = root / 'etc/modules.d'
-    for path in autoload.iterdir():
-        remove(path)
-    (autoload / '50-n1-netfilter').write_text(''.join(p['name'] + '\n' for p in locked))
+    configure_module_autoload(root, boot, locked)
     dtb = boot / 'dtb/amlogic/meson-gxl-s905d-phicomm-n1.dtb'
     if not dtb.is_file():
         raise RuntimeError('N1 DTB missing')
@@ -134,6 +163,7 @@ def finalize(root, boot, uuid, stage):
               'update_policy': 'rebuild whole image; no official kmod installation',
               'initial_network': 'DHCP client on eth0; no DHCP server',
               'initial_auth': 'ed25519 SSH key only; root password locked',
+              'sysntpd_sha256': hashlib.sha256((root / 'etc/init.d/sysntpd').read_bytes()).hexdigest(),
               'payload_sha256': {str(p.relative_to(boot)):
                                  hashlib.sha256(p.read_bytes()).hexdigest()
                                  for p in (dtb, boot / 'zImage', boot / 'uInitrd')},

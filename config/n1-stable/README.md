@@ -40,6 +40,14 @@ is the separately pinned ophub 6.12.119. No new image has been boot-tested.
   removes loadable Wi-Fi/GPU/NFS/CIFS and other-board drivers, not features
   compiled into the prebuilt kernel. Removing kernel builtins requires a kernel
   rebuild and is outside this ImageBuilder route.
+- Remove only the four reviewed dangling `modules-boot.d` links for crypto hash,
+  CRC32C, Btrfs and VFAT after checking their pinned kernel configuration is `y`.
+  Preserve other boot entries and the verified netfilter module autoload list.
+- Declare `/etc/resolv.conf` as a procd file dependency for sysntpd. Existing
+  interface-event reloads then restart the jailed daemon when DNS content changes,
+  refreshing its resolver bind mount after netifd's atomic replacement. Identical
+  content does not restart it. Keep the jail, capabilities, NTP sources and timezone;
+  do not work around stale DNS with fixed server IPs or unconditional restarts.
 - Do not inject Docker, NFS/Samba, ttyd, luci-app-amlogic, automatic P3/P4 resize,
   eMMC installation/update/backup tools, or upstream custom startup scripts.
   OpenClash and Tailscale stay installed but disabled until configured.
@@ -160,6 +168,19 @@ The target-helper errors disappeared, SSH/NTP links remained, and OpenClash and
 Tailscale stayed disabled. Regression tests reject missing/duplicate candidates,
 wrong target/version and changed payloads. Run them with
 `python3 config/n1-stable/test_build.py -v`.
+
+The later sysntpd/boot-link regression tests also check idempotent resolver
+dependency insertion, unchanged jail policy and permissions, refusal of unexpected
+init layouts, exact-only link removal and rejection of a non-builtin feature.
+On the running N1, isolated disposable procd/ujail services reproduced the stale
+empty resolver without file tracking, then verified empty-to-populated and later
+changed-content replacements with tracking. An identical-content replacement did
+not restart the service. These tests used private events/files, not real interface
+events or production DNS changes. The running system received the same one-line
+sysntpd patch and four guarded link removals, activated by one service reload.
+All 35 module payload hashes and network/time/SSH settings remained unchanged.
+The next image records the patched sysntpd SHA-256 in `final-image.json`.
+This is not a real reboot/DHCP-renewal test or a newly built image acceptance test.
 
 This local check reused isolated SDK/ImageBuilder copies, not a fresh CI runner.
 It did **not** create N1 loop images/partitions, boot N1 or verify traffic. Full
