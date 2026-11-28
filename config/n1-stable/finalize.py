@@ -34,6 +34,20 @@ def configure_ntp(root):
     init.write_text(text.replace(anchor, dependency + anchor))
 
 
+def configure_openclash(root):
+    path = root / 'etc/config/openclash'
+    prefix, marker, text = path.read_text().partition("config openclash 'config'\n")
+    if not marker or prefix.strip():
+        raise RuntimeError('Unexpected OpenClash config layout')
+    section, separator, rest = (marker + text).partition('\nconfig ')
+    section = re.sub(r'(?m)^[ \t]*option lan_interface_name[ \t]+[^\n]*\n?', '', section)
+    section, count = re.subn(r'(?m)^([ \t]*)option enable [^\n]*$',
+                             r"\1option enable '0'\n\1option lan_interface_name 'eth0'", section)
+    if count != 1:
+        raise RuntimeError('Expected one OpenClash enable option')
+    path.write_text(prefix + section + separator + rest)
+
+
 def configure_module_autoload(root, boot, locked):
     autoload = root / 'etc/modules.d'
     for path in autoload.iterdir():
@@ -108,8 +122,7 @@ def finalize(root, boot, uuid, stage):
                       "\toption enabled '1'\n\toption enable_server '0'\n"
                       "\tlist server '0.openwrt.pool.ntp.org'\n\tlist server '1.openwrt.pool.ntp.org'\n")
     configure_ntp(root)
-    clash = root / 'etc/config/openclash'
-    clash.write_text(re.sub(r"option enable .*", "option enable '0'", clash.read_text()))
+    configure_openclash(root)
     core = root / 'etc/openclash/core/clash_meta'
     core.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(stage / 'mihomo', core)

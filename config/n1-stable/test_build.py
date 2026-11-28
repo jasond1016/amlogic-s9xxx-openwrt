@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from build import select_rootfs
-from finalize import configure_module_autoload, configure_ntp
+from finalize import configure_module_autoload, configure_ntp, configure_openclash
 
 
 class RootfsSelectionTest(unittest.TestCase):
@@ -60,9 +60,33 @@ class FinalizerServicePolicyTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / 'root'
         self.boot = Path(self.temporary.name) / 'boot'
-        for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d'):
+        for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d', 'etc/config'):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.boot.mkdir()
+
+    def test_openclash_uses_eth0_without_enabling_proxy_or_changing_other_sections(self):
+        path = self.root / 'etc/config/openclash'
+        other = ("\nconfig dns_servers\n\toption enable '1'\n"
+                 "\toption lan_interface_name 'leave-this-section-alone'\n")
+        for prefix, existing in (('', ''), ('\n', "\toption lan_interface_name '0'\n"),
+                                 ('\n\n', "\toption lan_interface_name 'br-lan'\n")):
+            with self.subTest(prefix=prefix, existing=existing):
+                path.write_text(prefix + "config openclash 'config'\n\toption enable '1'\n" + existing
+                                + "\toption en_mode 'fake-ip'\n" + other)
+                configure_openclash(self.root)
+                expected = (prefix + "config openclash 'config'\n\toption enable '0'\n"
+                            "\toption lan_interface_name 'eth0'\n\toption en_mode 'fake-ip'\n" + other)
+                self.assertEqual(path.read_text(), expected)
+                configure_openclash(self.root)
+                self.assertEqual(path.read_text(), expected)
+
+    def test_openclash_refuses_unreviewed_layout_without_writing_it(self):
+        path = self.root / 'etc/config/openclash'
+        for text in ("config openclash 'config'\n", "config other 'config'\n\toption enable '1'\n"):
+            path.write_text(text)
+            with self.assertRaises(RuntimeError):
+                configure_openclash(self.root)
+            self.assertEqual(path.read_text(), text)
 
     def test_ntp_declares_resolver_dependency_without_changing_service_policy(self):
         init = self.root / 'etc/init.d/sysntpd'

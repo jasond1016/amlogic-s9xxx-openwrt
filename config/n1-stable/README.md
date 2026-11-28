@@ -48,6 +48,11 @@ is the separately pinned ophub 6.12.119. No new image has been boot-tested.
   refreshing its resolver bind mount after netifd's atomic replacement. Identical
   content does not restart it. Keep the jail, capabilities, NTP sources and timezone;
   do not work around stale DNS with fixed server IPs or unconditional restarts.
+- Set OpenClash's `lan_interface_name` to `eth0`, matching this image's DHCP-client
+  device. Version 0.48.002's default address pipeline can return an empty static
+  UCI address without reaching its runtime fallback. Do not add a static LAN IP
+  to work around this. New images still ship with OpenClash disabled; changing the
+  interface default does not authorize proxy startup or validate forwarding.
 - Do not inject Docker, NFS/Samba, ttyd, luci-app-amlogic, automatic P3/P4 resize,
   eMMC installation/update/backup tools, or upstream custom startup scripts.
   OpenClash and Tailscale stay installed but disabled until configured.
@@ -181,6 +186,11 @@ sysntpd patch and four guarded link removals, activated by one service reload.
 All 35 module payload hashes and network/time/SSH settings remained unchanged.
 The next image records the patched sysntpd SHA-256 in `final-image.json`.
 This is not a real reboot/DHCP-renewal test or a newly built image acceptance test.
+
+OpenClash default-policy regressions additionally cover absent/old interface
+values, keeping the proxy disabled, preserving other options and sections,
+idempotence, and refusal of an unexpected template layout. The finalizer uses
+`eth0`, not the logical interface name `lan`, when selecting the IPv4 source.
 
 This local check reused isolated SDK/ImageBuilder copies, not a fresh CI runner.
 It did **not** create N1 loop images/partitions, boot N1 or verify traffic. Full
