@@ -31,13 +31,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y build-essential gawk gettext git \
             libncurses-dev libssl-dev python3 rsync unzip zstd file curl gnupg \
-            btrfs-progs dosfstools parted uuid-runtime kmod fakeroot
+            btrfs-progs dosfstools parted uuid-runtime kmod fakeroot patch util-linux iproute2
       - name: Record runner and exact checkout
         run: |
           mkdir -p out/n1-stable
           git rev-parse HEAD > out/n1-stable/checkout.txt
           dpkg-query -W > out/n1-stable/runner-packages.txt
           cat /etc/os-release > out/n1-stable/runner-os.txt
+      - name: Check profile selection regressions
+        run: python3 config/n1-stable/test_build.py -v
       - name: Build signed userspace and pinned N1 image
         run: python3 config/n1-stable/build.py
       - name: Upload image and provenance only

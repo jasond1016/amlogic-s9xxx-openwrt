@@ -12,12 +12,20 @@ is the separately pinned ophub 6.12.119. No new image has been boot-tested.
 - Resolve normal APK dependencies with signatures enabled, then use ophub's
   image-file partitioning/boot assembly. A three-line upstream hook selects
   the N1 policy; it replaces moving dependency downloads and rootfs defaults.
+- Select the `generic` profile's `rootfs`/`targz` entry from generated
+  `profiles.json`, checking the target, release and payload hash. ImageBuilder
+  produces both a global tarball and a device tarball; do not glob/pick the first.
 - Official packages are fetched by exact URL and SHA-256. Their original signed
   indexes are also pinned and verified; APK installation authenticates package
   contents against those indexes, including payloads without individual signatures.
   The SDK builds OpenClash from pinned source, signing
   directly in `apk mkpkg`; `NO_DEPS=1` skips recursive *compilation*, not
   dependency checking. No runtime installation uses `allow-untrusted`.
+- Apply the tracked `openclash-offline-init.patch` before the SDK build. During
+  offline enable/disable, retain START/STOP metadata but return before sourcing
+  target-only runtime helpers. Actual target startup is unchanged. ImageBuilder
+  runs without external networking; only loopback is enabled for fakeroot IPC.
+  Provenance records the patch hash and selected rootfs name/hash.
 - The official ImageBuilder's three bundled unsigned packages are authenticated
   by its archive's signed release manifest. Its normal index-generation-only
   `mkndx --allow-untrusted` exception is retained; the generated index is signed
@@ -86,19 +94,20 @@ its private half is never included in firmware or uploaded artifacts.
 
 ## GitHub approval gates
 
-The user created the public fork `jasond1016/amlogic-s9xxx-openwrt` and approved
-whole-image updates and committing/pushing this preparation on `n1-stable`.
+The user created the public fork `jasond1016/amlogic-s9xxx-openwrt`, approved
+whole-image updates and merged the preparation into `main`. The first manual
+build failed; the fixes are authorized for commit and push to `main`.
+The user alone will trigger the next manual build; do not dispatch or re-run it.
 Use SSH Git remotes: `git@github.com:jasond1016/amlogic-s9xxx-openwrt.git`
 for origin and `git@github.com:ophub/amlogic-s9xxx-openwrt.git` for upstream.
 Local SSH authentication identifies `jasond1016`; HTTPS credentials are not used.
 Git SSH access does not establish Amp App or Actions API permissions.
 
-The fork's default branch is still `main`. GitHub requires a workflow to exist
-on the default branch for `workflow_dispatch` discovery. A branch-only push does
-not make this first workflow ready to run: obtain approval either to merge this
-reviewed branch into `main` (including disabling inherited workflows), or to change
-the default branch to `n1-stable`. Neither action nor a workflow run is authorized
-by approval to push this branch. Do not merge, change defaults or dispatch to test it.
+The fork's default branch remains `main` and includes this workflow and the
+disabled inherited workflows. After a fix, use **Run workflow**, select `main`,
+and verify the new checkout SHA; **Re-run jobs** on the old failed run would still
+build the old SHA. Coordinate one trigger only. Provide only the approved N1
+ed25519 public key, never its private key or passphrase.
 
 Only `.github/workflows/n1-stable.yml` is active; seven inherited workflows are
 kept as `.yml.disabled` on this branch for upstream comparison. No push/PR/cron/repository_dispatch
@@ -107,8 +116,8 @@ The manual job uses standard `ubuntu-24.04` x64, has a 90-minute timeout and kee
 artifacts for three days. Standard hosted compute for a public repository is free
 under GitHub's current terms; artifact storage is a separate allowance/cost.
 Private repositories use included compute minutes then paid usage; larger runners
-can be billed even for public repositories. Confirm visibility, account limits
-and the first run before invoking Actions. No Actions run has been authorized here.
+can be billed even for public repositories. The user accepted this billing model;
+authorization is not permission to schedule builds or run repeated build attempts.
 
 Before any flashing, separately approve the image and verify the SHA-256. The
 USB's previous full-capacity PASS remains valid; random test data is expected and
@@ -126,6 +135,7 @@ of this preparation.
 | Five `*.lock.json` files and `indexes/` | Release/source/boot/APK/index/module locks and signed metadata snapshots |
 | `openwrt-build-gpg.asc` | Pinned public release-signing key, no private material |
 | `build.py` | Reuse/verify downloads, scoped SDK build, authenticated local mirrors, ImageBuilder and CI-only packaging |
+| `openclash-offline-init.patch`, `test_build.py` | Prevent host runtime-helper loading and regress ambiguous rootfs selection |
 | `pack.sh`, `finalize.py` | Replace moving downloads and unsafe defaults; sanitize before snapshot and record actual payloads |
 
 Local validation passed source archive hashes and official GPG manifest, all five
@@ -137,8 +147,21 @@ fixtures, disabled OpenClash/Tailscale, locked root password, removed APK, and
 rejected missing/malformed/multiline SSH keys. Assembly used `--no-scripts`;
 the finalizer test used representative service links, not a booted target.
 
-These checks did **not** execute the new workflow or a fresh end-to-end SDK/`make
-image` build, create loop devices/partitions, run target initialization scripts,
-boot N1 or verify traffic. Earlier scoped SDK/signing success was reused; do not
-call this a tested bootable image until the approved CI build and later physical
-acceptance pass. No Actions run or flashing was performed.
+The first Actions run, `46029206466` at `5045820`, reached ImageBuilder completion
+but failed on ambiguous rootfs discovery. Its runtime-helper warnings were
+reproduced with the real `rc.common` and pinned OpenClash scripts: offline
+disable sources the init script on the host, not inside the target root. They
+were not a missing target package or a service-start command.
+
+The fix was validated locally by rebuilding and verifying the patched SDK APK,
+then running real `make image` with no external networking. Both actual tarballs
+were produced; the generic/targz manifest entry and hash selected the correct one.
+The target-helper errors disappeared, SSH/NTP links remained, and OpenClash and
+Tailscale stayed disabled. Regression tests reject missing/duplicate candidates,
+wrong target/version and changed payloads. Run them with
+`python3 config/n1-stable/test_build.py -v`.
+
+This local check reused isolated SDK/ImageBuilder copies, not a fresh CI runner.
+It did **not** create N1 loop images/partitions, boot N1 or verify traffic. Full
+ophub packaging and the new GitHub run remain separate verification gates. No
+flashing was performed; a userspace tarball is not a tested bootable N1 image.

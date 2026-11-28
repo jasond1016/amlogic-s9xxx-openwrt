@@ -48,6 +48,20 @@ def extract(archive, dest, strip=False):
     run('tar', '-xf', archive, '-C', dest, *(['--strip-components=1'] if strip else []))
 
 
+def select_rootfs(directory):
+    metadata = json.loads((directory / 'profiles.json').read_text())
+    if metadata['target'] != 'armsr/armv8' or metadata['version_number'] != LOCK['openwrt']:
+        raise RuntimeError('ImageBuilder output target/version does not match the lock')
+    images = [image for image in metadata['profiles']['generic']['images']
+              if image['type'] == 'rootfs' and image.get('filesystem') == 'targz']
+    if len(images) != 1:
+        raise RuntimeError(f'Expected one generic targz rootfs in profiles.json, found {len(images)}')
+    rootfs = directory / images[0]['name']
+    if digest(rootfs) != images[0]['sha256']:
+        raise RuntimeError('Selected generic rootfs does not match its generated manifest')
+    return rootfs
+
+
 def verify_release(cache, work, offline):
     gpg = work / 'gnupg'
     gpg.mkdir(mode=0o700, exist_ok=True)
@@ -109,6 +123,8 @@ def main():
         extract(assets[f'sdk-feed-{feed}.tar.gz'], sources / feed, True)
     extract(assets['openclash-source.tar.gz'], sources / 'openclash', True)
     shutil.copytree(sources / 'openclash/luci-app-openclash', sdk / 'package/luci-app-openclash')
+    run('patch', '--batch', '--fuzz=0', '-p1', '-i', HERE / 'openclash-offline-init.patch',
+        cwd=sdk / 'package/luci-app-openclash')
     po = sources / 'luci/modules/luci-base/src'
     run('make', 'po2lmo', cwd=po)
     shutil.copy2(po / 'po2lmo', sdk / 'staging_dir/host/bin/po2lmo')
@@ -158,9 +174,16 @@ def main():
     profile = next(s.split(':=', 1)[1] for s in (ib / '.profiles.mk').read_text().splitlines()
                    if s.startswith('DEVICE_generic_PACKAGES:='))
     selection = ' '.join(['-' + p for p in profile.split()] + packages)
-    run('make', 'image', 'PROFILE=generic', 'PACKAGES=' + selection,
+    # All packages are already authenticated local inputs. Target initialization
+    # must not download subscriptions, cores or other unreviewed build inputs.
+    # fakeroot uses loopback IPC; this namespace has no external interfaces.
+    run('sudo', 'unshare', '--net', '--', 'sh', '-ec',
+        'ip link set lo up; exec "$@"', 'n1-offline-imagebuilder',
+        'setpriv', '--reuid', os.getuid(),
+        '--regid', os.getgid(), '--clear-groups', 'make', 'image',
+        'PROFILE=generic', 'PACKAGES=' + selection,
         'DISABLED_SERVICES=openclash tailscale', cwd=ib)
-    rootfs, = (ib / 'bin/targets/armsr/armv8').glob('*rootfs.tar.gz')
+    rootfs = select_rootfs(ib / 'bin/targets/armsr/armv8')
     output = REPO / 'openwrt-armsr'
     output.mkdir(exist_ok=True)
     shutil.copy2(rootfs, output / rootfs.name)
@@ -173,6 +196,8 @@ def main():
     (stage / 'provenance/userspace-build.json').write_text(json.dumps({
         'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
         'openclash_apk_sha256': digest(built),
+        'openclash_offline_init_patch_sha256': digest(HERE / 'openclash-offline-init.patch'),
+        'rootfs_profile': 'generic', 'rootfs_archive': rootfs.name, 'rootfs_sha256': digest(rootfs),
         'package_signature': 'ephemeral local build key; not an upstream author signature'
     }, indent=2) + '\n')
     upstream = REPO / 'make-openwrt/openwrt-files/common-files'
