@@ -2,7 +2,7 @@
   "openwrt": "25.12.6",
   "ophub_base_commit": "30551662cadb27d89c92e4f470337fff5d7d30ab",
   "gpg_fingerprint": "8A8BC12F46B836C0F9CDB36F1D53D1877742E911",
-  "kernel_release": "6.12.119-ophub",
+  "kernel_release": "6.12.120-ophub",
   "assets": [
     {
       "file": "openwrt-imagebuilder-25.12.6-armsr-armv8.Linux-x86_64.tar.zst",
@@ -35,9 +35,9 @@
       "sha256": "9365b8ce335bdc5b41ac12155bbb85a4161b8835a992c4cda44ad73b4660e2d5"
     },
     {
-      "file": "6.12.119.tar.gz",
-      "url": "https://github.com/ophub/kernel/releases/download/kernel_stable/6.12.119.tar.gz",
-      "sha256": "ffd8935e45289c12f4e56d48b00ca0d42811535196b65f73bb36320c20c2a8a0"
+      "file": "6.12.120.tar.gz",
+      "url": "https://github.com/ophub/kernel/releases/download/kernel_stable/6.12.120.tar.gz",
+      "sha256": "f319eb11c9610d67dac0f04e6d3f4e2e29eb5b943b0c73e6ead8998f738f0ff2"
     },
     {
       "file": "mihomo-linux-arm64-v1.19.34.gz",

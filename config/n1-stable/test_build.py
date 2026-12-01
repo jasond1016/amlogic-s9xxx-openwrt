@@ -168,7 +168,7 @@ class FinalizerServicePolicyTest(unittest.TestCase):
         (bootlinks / '90-netfilter').symlink_to('../modules.d/50-n1-netfilter')
         (bootlinks / '91-other').symlink_to('../modules.d/unknown')
         (bootlinks / '92-real').write_text('required_module\n')
-        (self.boot / 'config-6.12.119-ophub').write_text(
+        (self.boot / 'config-6.12.120-ophub').write_text(
             'CONFIG_CRYPTO_HASH=y\nCONFIG_CRYPTO_CRC32C=y\nCONFIG_BTRFS_FS=y\nCONFIG_VFAT_FS=y\n')
         configure_module_autoload(self.root, self.boot, [{'name': 'nf_tables'}, {'name': 'tun'}])
         self.assertEqual(sorted(p.name for p in bootlinks.iterdir()),
@@ -186,7 +186,7 @@ class FinalizerServicePolicyTest(unittest.TestCase):
     def test_does_not_remove_a_boot_link_for_a_loadable_feature(self):
         link = self.root / 'etc/modules-boot.d/30-fs-btrfs'
         link.symlink_to('../modules.d/30-fs-btrfs')
-        (self.boot / 'config-6.12.119-ophub').write_text('CONFIG_BTRFS_FS=m\n')
+        (self.boot / 'config-6.12.120-ophub').write_text('CONFIG_BTRFS_FS=m\n')
         with self.assertRaisesRegex(RuntimeError, 'BTRFS_FS is not built in'):
             configure_module_autoload(self.root, self.boot, [{'name': 'tun'}])
         self.assertTrue(link.is_symlink())

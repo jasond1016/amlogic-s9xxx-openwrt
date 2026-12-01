@@ -112,7 +112,7 @@ def configure_module_autoload(root, boot, locked):
     for path in autoload.iterdir():
         remove(path)
     (autoload / '50-n1-netfilter').write_text(''.join(p['name'] + '\n' for p in locked))
-    config = set((boot / 'config-6.12.119-ophub').read_text().splitlines())
+    config = set((boot / 'config-6.12.120-ophub').read_text().splitlines())
     for name, symbol in (('02-crypto-hash', 'CRYPTO_HASH'),
                          ('04-crypto-crc32c', 'CRYPTO_CRC32C'),
                          ('30-fs-btrfs', 'BTRFS_FS'), ('30-fs-vfat', 'VFAT_FS')):
@@ -198,7 +198,7 @@ def finalize(root, boot, uuid, stage):
     for command in ('depmod', 'insmod', 'lsmod', 'modinfo', 'modprobe', 'rmmod'):
         remove(root / 'sbin' / command)
         (root / 'sbin' / command).symlink_to('kmod')
-    release = '6.12.119-ophub'
+    release = '6.12.120-ophub'
     modules = root / 'lib/modules' / release
     locked = json.loads((HERE / 'modules.lock.json').read_text(encoding='utf-8-sig'))
     keep = {p['file']: p for p in locked}
@@ -210,7 +210,7 @@ def finalize(root, boot, uuid, stage):
         if hashlib.sha256(p.read_bytes()).hexdigest() != item['sha256']:
             raise RuntimeError('Module payload mismatch: ' + file)
     builtin = (modules / 'modules.builtin').read_text()
-    if hashlib.sha256(builtin.encode()).hexdigest() != '1fa9c24f03695d2849145f3775e4e3fdda080d2e62ab73bcbd8e42da22d98f85':
+    if hashlib.sha256(builtin.encode()).hexdigest() != '5c9fbe083e972705e131311d000b9b5f600929a2da370a182129bc6beef0f25a':
         raise RuntimeError('Kernel builtin metadata mismatch')
     (modules / 'modules.order').write_text(''.join(file + '\n' for file in keep))
     subprocess.run(['depmod', '-b', str(root), release], check=True)
@@ -243,7 +243,7 @@ def finalize(root, boot, uuid, stage):
               'mihomo_sha256': hashlib.sha256(core.read_bytes()).hexdigest(),
               'unverified': ['N1 boot', 'ARM module loading', 'OpenClash/Tailscale traffic']}
     (provenance / 'final-image.json').write_text(json.dumps(record, indent=2) + '\n')
-    (root / 'etc/n1-release').write_text('OpenWrt 25.12.6 / ophub 6.12.119 / N1\nWhole-image rebuild updates only\n')
+    (root / 'etc/n1-release').write_text('OpenWrt 25.12.6 / ophub 6.12.120 / N1\nWhole-image rebuild updates only\n')
     target = stage / 'provenance'
     target.mkdir(exist_ok=True)
     shutil.copytree(provenance, target, dirs_exist_ok=True)

@@ -187,7 +187,7 @@ def main():
     output = REPO / 'openwrt-armsr'
     output.mkdir(exist_ok=True)
     shutil.copy2(rootfs, output / rootfs.name)
-    extract(assets['6.12.119.tar.gz'], REPO / 'make-openwrt/kernel/stable')
+    extract(assets['6.12.120.tar.gz'], REPO / 'make-openwrt/kernel/stable')
     stage = work / 'pack'
     for path in ('common/etc/config', 'common/sbin', 'platform/amlogic/bootfs', 'different', 'uboot/amlogic/overload', 'uboot/amlogic/bootloader'):
         (stage / path).mkdir(parents=True, exist_ok=True)
@@ -215,7 +215,7 @@ def main():
     core.chmod(0o755)
     env = dict(os.environ, N1_STABLE='1', N1_STAGE=str(stage))
     run('sudo', '--preserve-env=N1_STABLE,N1_STAGE,GITHUB_ACTIONS,GITHUB_WORKSPACE,RUNNER_ENVIRONMENT,N1_SSH_PUBLIC_KEY',
-        'unshare', '--net', '--', 'bash', './remake', '-b', 's905d', '-k', '6.12.119', '-a', 'false', cwd=REPO, env=env)
+        'unshare', '--net', '--', 'bash', './remake', '-b', 's905d', '-k', '6.12.120', '-a', 'false', cwd=REPO, env=env)
     artifacts = REPO / 'out/n1-stable'
     artifacts.mkdir(parents=True, exist_ok=True)
     images = list((REPO / 'openwrt/out').glob('*.img.gz'))

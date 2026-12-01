@@ -3,7 +3,40 @@
 Preparation branch based on ophub/amlogic-s9xxx-openwrt commit
 `30551662cadb27d89c92e4f470337fff5d7d30ab`. This is not official OpenWrt
 N1 hardware support. The userspace is supported OpenWrt 25.12.6; the N1 kernel
-is the separately pinned ophub 6.12.119. No new image has been boot-tested.
+is the separately pinned ophub 6.12.120. No new image has been boot-tested.
+
+## Kernel 6.12.120 input review
+
+The `ophub/kernel` `kernel_stable` asset `815553868` was downloaded and checked
+against its GitHub digest: `6.12.120.tar.gz`, 116604324 bytes, SHA-256
+`f319eb11c9610d67dac0f04e6d3f4e2e29eb5b943b0c73e6ead8998f738f0ff2`.
+Its six embedded archive checksums passed. The N1 DTB is byte-identical to the
+original locked 6.12.119 DTB; the kernel, initrd and all 35 retained modules are
+new inputs. Their paths and dependencies remain unchanged. The new
+`modules.builtin` SHA-256 is
+`5c9fbe083e972705e131311d000b9b5f600929a2da370a182129bc6beef0f25a`.
+Update the archive lock, module hashes and version/builtin assertions together;
+never mix the old kernel with new modules or bypass a hash mismatch.
+
+Static checks of the actual 35-module subset passed `depmod` with the candidate
+`System.map` and `modprobe --show-depends`; no target modules were loaded.
+Required storage, Ethernet, filesystem and proxy-routing configuration remains
+available, including the four builtins required by the boot-link checks.
+All 10 existing regressions passed. The full finalizer also passed in a disposable
+extracted-files fixture using the actual candidate kernel/modules/DTB/initrd,
+representative userspace files and a synthetic public SSH key. It retained 35
+verified modules and unchanged boot hashes; corrupted module/builtin payloads
+and a non-builtin Btrfs boot-link removal were rejected. Offline fetch accepted
+the audited archive and rejected a changed byte, the old 6.12.119 archive under
+the new filename and a missing cache. No target binaries or modules were run.
+The upstream initrd is not slimmed: it contains 534 modules, versus 533 in the
+original 6.12.119 initrd, and changed libexpat/fontconfig-cache payloads as well.
+Its startup scripts are unchanged. This update does not rebuild or trim initrd,
+change bootloader inputs, upgrade other userspace locks or move to 6.18.
+The current work is local source/lock preparation, not a new image build or N1
+acceptance test. Full packaging, ARM module loading, boot and network behavior
+remain unverified. Matching version strings and static dependency checks are not
+runtime ABI proof; future same-name asset changes must still stop the build.
 
 ## Scope and changes
 
@@ -35,7 +68,8 @@ is the separately pinned ophub 6.12.119. No new image has been boot-tested.
   official kernel registration. Preserve the original **pre-kernel-swap** package
   database as a build record, and separately record final kernel/module hashes.
   Updates require a reviewed whole-image rebuild; never install official kmods.
-- Only the N1 DTB and the audited 35-module closure are retained. Wired Ethernet,
+- Only the N1 DTB and the audited 35-module closure in the rootfs are retained.
+  The upstream initrd retains its separate module set. Wired Ethernet,
   storage, Btrfs and the N1 watchdog are built into this pinned kernel. This
   removes loadable Wi-Fi/GPU/NFS/CIFS and other-board drivers, not features
   compiled into the prebuilt kernel. Removing kernel builtins requires a kernel

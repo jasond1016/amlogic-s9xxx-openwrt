@@ -8,7 +8,7 @@
 uboot_meson_gxl=("n1.bin")
 
 download_depends() {
-    [[ "${make_openwrt[*]}" == s905d && "${auto_kernel}" == false && "${tags_list[stable]}" == 6.12.119 ]] ||
+    [[ "${make_openwrt[*]}" == s905d && "${auto_kernel}" == false && "${tags_list[stable]}" == 6.12.120 ]] ||
         error_msg 'N1 lock does not match requested board/kernel'
     common_files="${N1_STAGE}/common"
     platform_files="${N1_STAGE}/platform"
@@ -17,9 +17,9 @@ download_depends() {
 }
 
 download_kernel() {
-    [[ -s "${kernel_path}/stable/6.12.119/boot-6.12.119-ophub.tar.gz" ]] ||
+    [[ -s "${kernel_path}/stable/6.12.120/boot-6.12.120-ophub.tar.gz" ]] ||
         error_msg 'Verified pinned kernel must already be staged'
-    check_kernel "${kernel_path}/stable/6.12.119"
+    check_kernel "${kernel_path}/stable/6.12.120"
 }
 
 refactor_rootfs() {
