@@ -1,11 +1,12 @@
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import tempfile
 import unittest
 
 from build import select_rootfs
-from finalize import configure_module_autoload, configure_ntp, configure_openclash
+from finalize import configure_dnsmasq, configure_module_autoload, configure_ntp, configure_openclash
 
 
 class RootfsSelectionTest(unittest.TestCase):
@@ -60,9 +61,57 @@ class FinalizerServicePolicyTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / 'root'
         self.boot = Path(self.temporary.name) / 'boot'
-        for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d', 'etc/config'):
+        for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d', 'etc/config', 'etc/rc.d'):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.boot.mkdir()
+
+    def test_dnsmasq_factory_defaults_use_loopback_and_auto_upstream_without_dhcp(self):
+        path = self.root / 'etc/config/dhcp'
+        path.write_text("config dnsmasq\n\toption noresolv '1'\n"
+                        "\tlist server '127.0.0.1#7874'\n")
+        (self.root / 'etc/init.d/dnsmasq').write_text('#!/bin/sh /etc/rc.common\nSTART=19\n')
+        links = self.root / 'etc/rc.d'
+        preserved = {'S19sysntpd': '../init.d/sysntpd', 'S50dropbear': '../init.d/dropbear'}
+        for name, target in preserved.items():
+            (links / name).symlink_to(target)
+        for attempt in range(2):
+            with self.subTest(attempt=attempt):
+                configure_dnsmasq(self.root)
+                sections = {}
+                for line in path.read_text().splitlines():
+                    words = shlex.split(line, comments=True)
+                    if not words:
+                        continue
+                    if words[0] == 'config':
+                        section = tuple(words[1:])
+                        self.assertNotIn(section, sections)
+                        sections[section] = {}
+                    else:
+                        self.assertIn(words[0], ('option', 'list'))
+                        self.assertEqual(len(words), 3)
+                        sections[section].setdefault(words[1], []).append(words[2])
+                self.assertEqual(set(sections), {('dnsmasq',), ('dhcp', 'lan'),
+                                                 ('dhcp', 'wan'), ('odhcpd', 'odhcpd')})
+                dns = sections[('dnsmasq',)]
+                for key, value in {'localuse': '1', 'cachelocal': '1', 'cachesize': '0',
+                                   'nonwildcard': '1', 'localservice': '1', 'noresolv': '0',
+                                   'resolvfile': '/tmp/resolv.conf.d/resolv.conf.auto'}.items():
+                    self.assertEqual(dns[key], [value])
+                self.assertEqual(dns['interface'], ['loopback'])
+                self.assertEqual(dns['listen_address'], ['127.0.0.1', '::1'])
+                self.assertEqual(dns.get('port', ['53']), ['53'])
+                self.assertNotIn('server', dns)
+                self.assertNotIn('7874', path.read_text())
+                for interface in ('lan', 'wan'):
+                    self.assertEqual(sections[('dhcp', interface)],
+                                     {'interface': [interface], 'ignore': ['1'],
+                                      'dhcpv4': ['disabled'], 'dhcpv6': ['disabled'],
+                                      'ra': ['disabled']})
+                self.assertEqual(sections[('odhcpd', 'odhcpd')]['maindhcp'], ['0'])
+                self.assertEqual((links / 'S19dnsmasq').readlink(), Path('../init.d/dnsmasq'))
+                self.assertTrue((links / 'S19dnsmasq').is_file())
+                self.assertEqual({p.name: str(p.readlink()) for p in links.iterdir()},
+                                 dict(preserved, S19dnsmasq='../init.d/dnsmasq'))
 
     def test_openclash_uses_eth0_without_enabling_proxy_or_changing_other_sections(self):
         path = self.root / 'etc/config/openclash'

@@ -48,6 +48,65 @@ def configure_openclash(root):
     path.write_text(prefix + section + separator + rest)
 
 
+def configure_dnsmasq(root):
+    # Factory baseline, not a snapshot of OpenClash's running DNS takeover.
+    # Keep odhcpd's named section so its first-boot defaults do not rewrite LAN.
+    (root / 'etc/config/dhcp').write_text("""config dnsmasq
+	option domainneeded '1'
+	option boguspriv '1'
+	option filterwin2k '0'
+	option localise_queries '1'
+	option rebind_protection '1'
+	option rebind_localhost '1'
+	option local '/lan/'
+	option domain 'lan'
+	option expandhosts '1'
+	option nonegcache '0'
+	option cachesize '0'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option noresolv '0'
+	option localuse '1'
+	option cachelocal '1'
+	option nonwildcard '1'
+	option localservice '1'
+	option ednspacket_max '1232'
+	option filter_aaaa '0'
+	option filter_a '0'
+	list interface 'loopback'
+	list listen_address '127.0.0.1'
+	list listen_address '::1'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option ignore '1'
+	option dhcpv4 'disabled'
+	option dhcpv6 'disabled'
+	option ra 'disabled'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+	option dhcpv4 'disabled'
+	option dhcpv6 'disabled'
+	option ra 'disabled'
+
+config odhcpd 'odhcpd'
+	option maindhcp '0'
+	option leasefile '/tmp/odhcpd.leases'
+	option leasetrigger '/usr/sbin/odhcpd-update'
+	option loglevel '4'
+	option piodir '/tmp/odhcpd-piodir'
+	option hostsdir '/tmp/hosts'
+""")
+    # The pinned OpenWrt 25.12.6 dnsmasq init declares START=19, no STOP.
+    link = root / 'etc/rc.d/S19dnsmasq'
+    remove(link)
+    link.symlink_to('../init.d/dnsmasq')
+
+
 def configure_module_autoload(root, boot, locked):
     autoload = root / 'etc/modules.d'
     for path in autoload.iterdir():
@@ -101,7 +160,7 @@ def finalize(root, boot, uuid, stage):
     inittab.write_text(inittab.read_text().replace('ttyAMA0', 'ttyAML0').replace('ttyS0', 'tty0'))
     # Preserve required base-service links, remove opt-in proxy/VPN autostart.
     for path in (root / 'etc/rc.d').iterdir():
-        if path.name[3:] in {'openclash', 'tailscale', 'fstrim', 'dnsmasq', 'odhcpd'}:
+        if path.name[3:] in {'openclash', 'tailscale', 'fstrim', 'odhcpd'}:
             remove(path)
     for service in ('openclash', 'tailscale'):
         if any(p.name.endswith(service) for p in (root / 'etc/rc.d').iterdir()):
@@ -122,6 +181,7 @@ def finalize(root, boot, uuid, stage):
                       "\toption enabled '1'\n\toption enable_server '0'\n"
                       "\tlist server '0.openwrt.pool.ntp.org'\n\tlist server '1.openwrt.pool.ntp.org'\n")
     configure_ntp(root)
+    configure_dnsmasq(root)
     configure_openclash(root)
     core = root / 'etc/openclash/core/clash_meta'
     core.parent.mkdir(parents=True, exist_ok=True)

@@ -53,6 +53,10 @@ is the separately pinned ophub 6.12.119. No new image has been boot-tested.
   UCI address without reaching its runtime fallback. Do not add a static LAN IP
   to work around this. New images still ship with OpenClash disabled; changing the
   interface default does not authorize proxy startup or validate forwarding.
+- Enable dnsmasq at boot as a loopback-only DNS forwarder with caching disabled.
+  Explicitly disable DHCPv4, DHCPv6 and RA on LAN/WAN; odhcpd remains disabled.
+  Keep automatic direct upstream DNS as the factory baseline, not a running
+  OpenClash takeover snapshot. Details and the reboot limitation are below.
 - Do not inject Docker, NFS/Samba, ttyd, luci-app-amlogic, automatic P3/P4 resize,
   eMMC installation/update/backup tools, or upstream custom startup scripts.
   OpenClash and Tailscale stay installed but disabled until configured.
@@ -73,6 +77,48 @@ first-boot policy, not a preconfigured transparent proxy deployment.
 The exact management network, OpenClash rules, DNS/TPROXY routing and Tailscale
 route interaction still need configuration and real N1 acceptance testing.
 Timezone: Asia/Tokyo. NTP remains enabled; proxy/VPN services do not autostart.
+
+## Factory DNS policy and reboot limitation
+
+The finalizer writes a clean `/etc/config/dhcp` and the pinned dnsmasq service's
+`S19dnsmasq` link. Both LAN and WAN have `ignore=1`, `dhcpv4=disabled`,
+`dhcpv6=disabled` and `ra=disabled`. The named `odhcpd` section has `maindhcp=0`;
+its presence prevents the package's first-boot defaults from replacing the LAN
+modes. No DHCP ranges are configured, and odhcpd is not enabled at boot.
+
+dnsmasq uses `interface=loopback`, explicit `listen_address` values `127.0.0.1`
+and `::1`, and `nonwildcard=1` (bind-dynamic). DNS TCP/UDP port 53 is intended
+only on those loopback addresses, not eth0, tailscale0 or wildcard sockets.
+`localuse=1` delegates system resolver setup/restoration to the native dnsmasq
+init script; `cachelocal=1` prevents prepending LAN DNS to the loopback system
+resolver, and `cachesize=0` disables the forwarding cache. Do not hand-edit or
+replace `/etc/resolv.conf` as part of image preparation.
+
+Factory upstreams remain dynamic: `noresolv=0`,
+`resolvfile=/tmp/resolv.conf.d/resolv.conf.auto`, and no fixed `server` list.
+The image does **not** bake in `127.0.0.1#7874` or `noresolv=1`. A later,
+separately configured OpenClash uses its native DNS takeover/restoration; neither
+its init script nor its startup policy is changed here. OpenClash and Tailscale
+remain disabled at boot, and no personal subscription, VPN state or key is copied.
+
+**Reboot risk after runtime takeover:** OpenClash can persist its 7874 upstream
+and `noresolv=1` during use. If native restoration has not completed before a
+reboot, dnsmasq can restart pointing at an absent core, because OpenClash does
+not autostart. This change deliberately includes **no rc.local cleanup or
+automatic recovery**; rc.local remains the existing no-op. Restore direct DNS
+with the native mechanism before rebooting, or separately review a recovery
+policy. The clean factory baseline does not guarantee recovery from residual
+runtime configuration.
+
+This source change includes no Tailscale exit-node/private-destination firewall
+rules. DNS defaults alone do not establish household isolation or exit routing.
+Local regression tests check the generated policy, service link and repeat
+application while retaining earlier NTP/module/OpenClash tests. They do not boot
+the new image or prove live socket binding. Fresh-image DHCP/RA silence,
+loopback-only TCP/UDP53, native resolver start/stop, later OpenClash takeover and
+residual-takeover reboot behavior still require real N1 acceptance testing.
+No production N1 changes, reboot, flashing or Actions build are part of this
+source-only update.
 
 ## Inputs, reuse and reproducibility
 
