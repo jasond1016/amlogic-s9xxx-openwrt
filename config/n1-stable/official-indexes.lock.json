@@ -7,7 +7,7 @@
   {
     "file": "indexes/1/packages.adb",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/packages.adb",
-    "sha256": "b9cfdd575660b528fb18758ac4335604b88f5e5516319af57abbbaf4ff859685"
+    "sha256": "f1a5b1df81c1ac403825f68e5a5dfb3fa055134b8cb7acd3636d804ed58c571a"
   },
   {
     "file": "indexes/2/packages.adb",
@@ -17,11 +17,11 @@
   {
     "file": "indexes/3/packages.adb",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/packages.adb",
-    "sha256": "b7fe894834f16319b53321bf098774be53b11ebbbf92c8a4d157abbd5d62c456"
+    "sha256": "24aab454bc726e454059b52b3151ea1b38bc79ca51f9506b8e79348e1b151fe5"
   },
   {
     "file": "indexes/4/packages.adb",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/packages.adb",
-    "sha256": "bb7978dfcbe4a3ddeb274bd48eac3077b7ba396d519109cacf62e11fff04084d"
+    "sha256": "fd8e1da75af5a701cc417ef6d6d2e7bb2ff7ba2121d2cc562a7cf1be69cc10c0"
   }
 ]

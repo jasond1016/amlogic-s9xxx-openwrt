@@ -23,9 +23,9 @@
   {
     "name": "busybox",
     "version": "1.37.0-r6",
-    "file": "busybox-1.37.0-r6.85a4f930.apk",
+    "file": "busybox-1.37.0-r6.1a1da978.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/busybox-1.37.0-r6.apk",
-    "sha256": "e499c7ba7b63395b0e42ceba89592113fc04a69e9670857a05b867fa284f435e"
+    "sha256": "21364eab8742ef7d92954e31f102ba8025bd6a236783dce560b2965b54b9994b"
   },
   {
     "name": "ca-bundle",
@@ -50,10 +50,10 @@
   },
   {
     "name": "dnsmasq-full",
-    "version": "2.93-r2",
-    "file": "dnsmasq-full-2.93-r2.663af2c4.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/dnsmasq-full-2.93-r2.apk",
-    "sha256": "ff3c644da9571bcd34c1316759440d83f6d3dc1f6b6a1c18d7f60cbfb41c9d0c"
+    "version": "2.93-r4",
+    "file": "dnsmasq-full-2.93-r4.4b72577d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/dnsmasq-full-2.93-r4.apk",
+    "sha256": "7109dd2fde871b33258e59874256fed0680c3d5624dc83d57b20909886f43f4d"
   },
   {
     "name": "dropbear",
@@ -345,9 +345,9 @@
   {
     "name": "libelf1",
     "version": "0.192-r1",
-    "file": "libelf1-0.192-r1.15408fb7.apk",
+    "file": "libelf1-0.192-r1.6321dce3.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/libelf1-0.192-r1.apk",
-    "sha256": "e35f22c9bd2dab680f6a0bb5c2d5dcf65a9b887fe8cd150e19cbb55c7a35c14f"
+    "sha256": "c5232f4f5f95cf8897a467924e98072f6b0f05ffe69cf000c1540b88f2dcc77c"
   },
   {
     "name": "libgcc1",
@@ -403,24 +403,21 @@
     "version": "2023.03.15~9b5b683f-r1",
     "file": "liblucihttp-lua-2023.03.15~9b5b683f-r1.6bc3e540.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp-lua-2023.03.15~9b5b683f-r1.apk",
-    "sha256": "92d900c41fe944acb5ab6b5467538ea67a851bce4d5805fc5204b08247a7fab8",
-    "snapshot": "payloads/liblucihttp-lua-2023.03.15~9b5b683f-r1.6bc3e540.apk"
+    "sha256": "92d900c41fe944acb5ab6b5467538ea67a851bce4d5805fc5204b08247a7fab8"
   },
   {
     "name": "liblucihttp-ucode",
     "version": "2023.03.15~9b5b683f-r1",
     "file": "liblucihttp-ucode-2023.03.15~9b5b683f-r1.21984db2.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp-ucode-2023.03.15~9b5b683f-r1.apk",
-    "sha256": "da08161c72e1e535ece394dd8d97b1ea22fc67af133ae834e2fd7d37c42c5045",
-    "snapshot": "payloads/liblucihttp-ucode-2023.03.15~9b5b683f-r1.21984db2.apk"
+    "sha256": "da08161c72e1e535ece394dd8d97b1ea22fc67af133ae834e2fd7d37c42c5045"
   },
   {
     "name": "liblucihttp0",
     "version": "2023.03.15~9b5b683f-r1",
     "file": "liblucihttp0-2023.03.15~9b5b683f-r1.8c3a7fde.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/liblucihttp0-2023.03.15~9b5b683f-r1.apk",
-    "sha256": "b6361946ae9f5721d2c55800092010c983a4a37e915160e288bef72768f80367",
-    "snapshot": "payloads/liblucihttp0-2023.03.15~9b5b683f-r1.8c3a7fde.apk"
+    "sha256": "b6361946ae9f5721d2c55800092010c983a4a37e915160e288bef72768f80367"
   },
   {
     "name": "libmbedtls21",
@@ -599,123 +596,108 @@
   },
   {
     "name": "luci-app-firewall",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-app-firewall-26.326.69129~cb87fe6.4f15e198.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-app-firewall-26.326.69129~cb87fe6.apk",
-    "sha256": "3583de76b0397f8cb223f14ff8145eb55e68819b870e0769181bd6b55cc01c84",
-    "snapshot": "payloads/luci-app-firewall-26.326.69129~cb87fe6.4f15e198.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-app-firewall-26.331.75246~a3a5e96.08d4e22b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-app-firewall-26.331.75246~a3a5e96.apk",
+    "sha256": "9d18241cc39b063703acc8e77751e2be2af362726c4844fe59e7c60a91943218"
   },
   {
     "name": "luci-base",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-base-26.326.69129~cb87fe6.daf86751.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-base-26.326.69129~cb87fe6.apk",
-    "sha256": "2c2a94ed2e924abd3fdcbc25f1204a371c95d27617579e2758656f7a00c097d6",
-    "snapshot": "payloads/luci-base-26.326.69129~cb87fe6.daf86751.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-base-26.331.75246~a3a5e96.093d8d27.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-base-26.331.75246~a3a5e96.apk",
+    "sha256": "390b6e43c51b18ba966c1a519e0a00d9d8bd0bcce77508e99684c41f59c975ca"
   },
   {
     "name": "luci-compat",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-compat-26.326.69129~cb87fe6.0b445b01.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-compat-26.326.69129~cb87fe6.apk",
-    "sha256": "6d414d0520ba24595d2706626463be4caa8355bb9e95a822c69ca49f3e60709b",
-    "snapshot": "payloads/luci-compat-26.326.69129~cb87fe6.0b445b01.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-compat-26.331.75246~a3a5e96.b1923f6e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-compat-26.331.75246~a3a5e96.apk",
+    "sha256": "ea05b53b19670431269a86485adf9d1bc58bbcaea6577c730549581ecd31e621"
   },
   {
     "name": "luci-lib-base",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lib-base-26.326.69129~cb87fe6.feb5f072.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-base-26.326.69129~cb87fe6.apk",
-    "sha256": "8478eab7a2267f16ef3bacb03133b6e745252d7113b3f64b482e50ed7360d8cf",
-    "snapshot": "payloads/luci-lib-base-26.326.69129~cb87fe6.feb5f072.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lib-base-26.331.75246~a3a5e96.2e5ba3d9.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-base-26.331.75246~a3a5e96.apk",
+    "sha256": "6b75c75b9fe7784d25d946506e09d8e35e1c58c812605d2e0d0644261197f0b5"
   },
   {
     "name": "luci-lib-ip",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lib-ip-26.326.69129~cb87fe6.2cdde575.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-ip-26.326.69129~cb87fe6.apk",
-    "sha256": "0f6c3a4733f6c431c48583abc35c0b064e72b1c17597097d2362c5b6b47b2833",
-    "snapshot": "payloads/luci-lib-ip-26.326.69129~cb87fe6.2cdde575.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lib-ip-26.331.75246~a3a5e96.d944ec9a.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-ip-26.331.75246~a3a5e96.apk",
+    "sha256": "3e6534d35c1bdbdeae19ef0de31a86a2231af26dcdde6c17d673243bb4749842"
   },
   {
     "name": "luci-lib-jsonc",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lib-jsonc-26.326.69129~cb87fe6.69fd3bc5.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-jsonc-26.326.69129~cb87fe6.apk",
-    "sha256": "877d75707c5abd9cc996308299c035ede53102a06c6066728b0724054c93909c",
-    "snapshot": "payloads/luci-lib-jsonc-26.326.69129~cb87fe6.69fd3bc5.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lib-jsonc-26.331.75246~a3a5e96.ed6e528d.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-jsonc-26.331.75246~a3a5e96.apk",
+    "sha256": "80ff52f48bf335ade282418c31510a8c3066587f91a3d09965bd8f493e1ff1a0"
   },
   {
     "name": "luci-lib-nixio",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lib-nixio-26.326.69129~cb87fe6.b667e627.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-nixio-26.326.69129~cb87fe6.apk",
-    "sha256": "01b8417344c071e0fbf88f8879b4f8cde1a29d38f92dfa473e2a433ba80228f6",
-    "snapshot": "payloads/luci-lib-nixio-26.326.69129~cb87fe6.b667e627.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lib-nixio-26.331.75246~a3a5e96.b4d3d230.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-nixio-26.331.75246~a3a5e96.apk",
+    "sha256": "a49b508db04aec5d6a560b8c22293390fe72bea03d25c1a18f674ca857a284df"
   },
   {
     "name": "luci-lib-uqr",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lib-uqr-26.326.69129~cb87fe6.a4399598.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-uqr-26.326.69129~cb87fe6.apk",
-    "sha256": "0845435d82ea6d42a42244c7689337ce32cb5aeb338f4dd1cefe37ac7bbe1f8c",
-    "snapshot": "payloads/luci-lib-uqr-26.326.69129~cb87fe6.a4399598.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lib-uqr-26.331.75246~a3a5e96.e26f7974.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lib-uqr-26.331.75246~a3a5e96.apk",
+    "sha256": "e1ffe8dc493a2df4d1d20091b4b79000e32be51a0f72647871c888efd62e1b46"
   },
   {
     "name": "luci-lua-runtime",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-lua-runtime-26.326.69129~cb87fe6.ccb3d796.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lua-runtime-26.326.69129~cb87fe6.apk",
-    "sha256": "8f40b8d43ddf8f289a7e6eee700073eb033b64d7a987e24f06b35fb2709a44c7",
-    "snapshot": "payloads/luci-lua-runtime-26.326.69129~cb87fe6.ccb3d796.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-lua-runtime-26.331.75246~a3a5e96.ced4739b.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-lua-runtime-26.331.75246~a3a5e96.apk",
+    "sha256": "97c3a102e861d12961c671eb9555aea3d9e265fda1305507dc0d737f2b8733c3"
   },
   {
     "name": "luci-mod-admin-full",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-mod-admin-full-26.326.69129~cb87fe6.f3c63333.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-admin-full-26.326.69129~cb87fe6.apk",
-    "sha256": "d132a52654fec31bcf3b7e3a545f0eff3f33cfd34167d627ffa3ba553d7324a2",
-    "snapshot": "payloads/luci-mod-admin-full-26.326.69129~cb87fe6.f3c63333.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-mod-admin-full-26.331.75246~a3a5e96.24c7a850.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-admin-full-26.331.75246~a3a5e96.apk",
+    "sha256": "611e06d8e5f218bb5e39e390bb35a57ae00d8d342710a477405b0765e072c47f"
   },
   {
     "name": "luci-mod-network",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-mod-network-26.326.69129~cb87fe6.c595ca76.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-network-26.326.69129~cb87fe6.apk",
-    "sha256": "abef71a07f4ce6fe83fffdfbc18906451be03300c9402d988adf5e7f34664c21",
-    "snapshot": "payloads/luci-mod-network-26.326.69129~cb87fe6.c595ca76.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-mod-network-26.331.75246~a3a5e96.ba11ed38.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-network-26.331.75246~a3a5e96.apk",
+    "sha256": "430a8e370fdfb1c54d392af56c4e532c7b009035f643c47db5b5dc42a906322b"
   },
   {
     "name": "luci-mod-status",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-mod-status-26.326.69129~cb87fe6.8b7d6305.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-status-26.326.69129~cb87fe6.apk",
-    "sha256": "2d0745567bbda6d9754984e17bac6b5f37c9d3ec7b198fdd287e9f487719c28d",
-    "snapshot": "payloads/luci-mod-status-26.326.69129~cb87fe6.8b7d6305.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-mod-status-26.331.75246~a3a5e96.6c9de7df.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-status-26.331.75246~a3a5e96.apk",
+    "sha256": "28e34f7b50504546efa8e78ef61504f5ba9832d903db7991ebb19453e82fba20"
   },
   {
     "name": "luci-mod-system",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-mod-system-26.326.69129~cb87fe6.f5e33f4d.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-system-26.326.69129~cb87fe6.apk",
-    "sha256": "549de99bebc22188ff692180344acd3b6ff982a74ccb40c9e3a4004d406a598b",
-    "snapshot": "payloads/luci-mod-system-26.326.69129~cb87fe6.f5e33f4d.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-mod-system-26.331.75246~a3a5e96.35478d6e.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-mod-system-26.331.75246~a3a5e96.apk",
+    "sha256": "8c45b72860494c0c4408d5c2f231b04a80e2b91b0c9bb8b62a5a0448bfbd1fda"
   },
   {
     "name": "luci-proto-ipv6",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-proto-ipv6-26.326.69129~cb87fe6.7f7f4c87.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-proto-ipv6-26.326.69129~cb87fe6.apk",
-    "sha256": "8b37fb41950f247fe54070a0d66854579af6e590a00fee94bd3ee6fa617958d0",
-    "snapshot": "payloads/luci-proto-ipv6-26.326.69129~cb87fe6.7f7f4c87.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-proto-ipv6-26.331.75246~a3a5e96.68a40910.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-proto-ipv6-26.331.75246~a3a5e96.apk",
+    "sha256": "ad4ef6aed3730e71d6ba3ce054aa0b9ddda17f7850199d08d7a2a93d8f2a71bf"
   },
   {
     "name": "luci-theme-bootstrap",
-    "version": "26.326.69129~cb87fe6",
-    "file": "luci-theme-bootstrap-26.326.69129~cb87fe6.b8302084.apk",
-    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-theme-bootstrap-26.326.69129~cb87fe6.apk",
-    "sha256": "df9856b28d8f5d063dfbafc5f33cadac573496d963461ce96e2abcc61bdd6ec8",
-    "snapshot": "payloads/luci-theme-bootstrap-26.326.69129~cb87fe6.b8302084.apk"
+    "version": "26.331.75246~a3a5e96",
+    "file": "luci-theme-bootstrap-26.331.75246~a3a5e96.af88c503.apk",
+    "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/luci-theme-bootstrap-26.331.75246~a3a5e96.apk",
+    "sha256": "0d4328c87b834cd544f4aedc93b621ae3de32a5c000963851b9325c922b472ac"
   },
   {
     "name": "netifd",
@@ -727,9 +709,9 @@
   {
     "name": "nftables-json",
     "version": "1.1.6-r2",
-    "file": "nftables-json-1.1.6-r2.de44c668.apk",
+    "file": "nftables-json-1.1.6-r2.1ef69f30.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/nftables-json-1.1.6-r2.apk",
-    "sha256": "1dac545b4acea41aec5721bce6292a58251ab935e07dd79d6ef3f45270a1769f"
+    "sha256": "2577dc1c39678a6963fbfc0d6e8cc338e7e16367d09de934c0fce6691bfd4aa2"
   },
   {
     "name": "odhcp6c",
@@ -776,9 +758,9 @@
   {
     "name": "px5g-mbedtls",
     "version": "13",
-    "file": "px5g-mbedtls-13.2f781840.apk",
+    "file": "px5g-mbedtls-13.bd30bd75.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/px5g-mbedtls-13.apk",
-    "sha256": "0a890fc1a78a64041a6ac90afb665288631acacac8721c6c6d8194e381598e34"
+    "sha256": "6de9f69bb139b26516338d5a7dc9daccb1f33db0b6d7e86bce49d7deb1dd7e21"
   },
   {
     "name": "rpcd",
@@ -804,10 +786,9 @@
   {
     "name": "rpcd-mod-luci",
     "version": "20240305-r1",
-    "file": "rpcd-mod-luci-20240305-r1.eda039fa.apk",
+    "file": "rpcd-mod-luci-20240305-r1.ca0fa2f5.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/rpcd-mod-luci-20240305-r1.apk",
-    "sha256": "744e178a32e9ce71889e7f64feef0acd6cd4875e600ca66294936a356829ce73",
-    "snapshot": "payloads/rpcd-mod-luci-20240305-r1.eda039fa.apk"
+    "sha256": "240a722c10ff651a5dfe6dd2c8d49c68c9ac99046148ef7da4f335d60ee892f3"
   },
   {
     "name": "rpcd-mod-ucode",
@@ -882,9 +863,9 @@
   {
     "name": "tailscale",
     "version": "1.104.1-r1",
-    "file": "tailscale-1.104.1-r1.c2e1a2e1.apk",
+    "file": "tailscale-1.104.1-r1.730286af.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/packages/tailscale-1.104.1-r1.apk",
-    "sha256": "12a8bb860ed2752140de6ef7738d217cffe1908813c5beb8da28d39ab4f0330b"
+    "sha256": "eda1c631f8eb6d3b239a13f48eb2227f6c79684c9a2427594f7ff7645f095fbd"
   },
   {
     "name": "terminfo",
@@ -945,10 +926,9 @@
   {
     "name": "ucode-mod-html",
     "version": "1",
-    "file": "ucode-mod-html-1.bdfe5908.apk",
+    "file": "ucode-mod-html-1.047842a9.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/ucode-mod-html-1.apk",
-    "sha256": "fa04a182e07fc90bd8a85fe8cfb550ff95d429df7eb5a2ffe233c83eb62ef2f0",
-    "snapshot": "payloads/ucode-mod-html-1.bdfe5908.apk"
+    "sha256": "43ebaea7d237fc7b921c926e8033ffa7d835296e24aea2e7b6887da2901f90c8"
   },
   {
     "name": "ucode-mod-log",
@@ -960,10 +940,9 @@
   {
     "name": "ucode-mod-lua",
     "version": "1",
-    "file": "ucode-mod-lua-1.74e9e7f0.apk",
+    "file": "ucode-mod-lua-1.37a66e32.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/luci/ucode-mod-lua-1.apk",
-    "sha256": "866c54882a4a9e8057d1fb14c13c537b80f67dfe9059bd6851997d9e7302be8e",
-    "snapshot": "payloads/ucode-mod-lua-1.74e9e7f0.apk"
+    "sha256": "e3c47aaea33113943425b2659f99a97a1aa40fe3b5fdcec4d984b4388320e6c9"
   },
   {
     "name": "ucode-mod-math",
@@ -1017,9 +996,9 @@
   {
     "name": "urandom-seed",
     "version": "3",
-    "file": "urandom-seed-3.f1d40bc3.apk",
+    "file": "urandom-seed-3.e9b87285.apk",
     "url": "https://downloads.openwrt.org/releases/25.12.6/packages/aarch64_generic/base/urandom-seed-3.apk",
-    "sha256": "f07cb61050b9e94cb1fb44cbd08039d4f1cc3968c8574fc44f23ffcce37bb388"
+    "sha256": "6450eaee7cdc49fe4ff7f3bc7ae0c7bc8166574779571f63edefe0096a136da8"
   },
   {
     "name": "urngd",

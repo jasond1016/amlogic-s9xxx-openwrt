@@ -38,6 +38,42 @@ acceptance test. Full packaging, ARM module loading, boot and network behavior
 remain unverified. Matching version strings and static dependency checks are not
 runtime ABI proof; future same-name asset changes must still stop the build.
 
+## Userspace input review, 2026-12-01
+
+All five official feeds and all 163 locked APKs were checked against freshly
+downloaded inputs. The base, LuCI and packages indexes changed; target and kmods
+indexes did not. Every index passed the pinned ImageBuilder's OpenWrt public-key
+verification. Each APK's metadata SHA-256 matched its signed index, and every
+regular-file payload matched the metadata. The selected closure remains 167
+packages: 163 official APKs, three ImageBuilder inputs and local OpenClash.
+
+There are 25 changed APKs: six base packages, 18 LuCI-feed packages and Tailscale.
+dnsmasq-full moves from 2.93-r2 to r4, with upstream security/cache fixes; its
+init script, configuration, dependencies and installation scripts are unchanged.
+Fifteen LuCI packages move to 26.331.75246~a3a5e96 on the same openwrt-25.12
+branch. Apart from version/cache tags, the only LuCI file behavior change adds
+the wireless DFS-exclusion option, not used by this wired N1 profile. Tailscale
+remains 1.104.1-r1; its code section is unchanged, with build-note/comment changes.
+All changed packages retain their dependency requirements, scripts, triggers,
+permissions and links; dnsmasq's provided version changes to match r4.
+
+The existing strict fetch and installation paths need no override. Obsolete
+vendored LuCI APKs and their snapshot references are removed; every refreshed
+package is available at its exact official URL. Existing loopback-only DNS,
+disabled DHCP/RA and opt-in proxy/VPN startup policies are unchanged. Kernel
+6.12.120, ImageBuilder/SDK/source locks and boot inputs are not part of this refresh.
+
+Strict offline installation passed with signatures and checksums enabled and
+scripts disabled. The full finalizer also passed on that actual installed tree
+with the real locked kernel/modules/boot payloads and mihomo, plus a synthetic
+public SSH key and representative boot/service links. It verified all 35 modules,
+preserved boot hashes and generated the unchanged DNS/network/startup policies.
+All 10 existing regressions passed. Negative controls rejected an old APK under
+the new cache name, an altered signed index and an old payload against the new
+index. No full image, target package scripts, ARM daemon behavior, LuCI rendering,
+boot or live traffic is validated by this local audit. This refresh is local only;
+commit/push and manual CI remain separately authorized.
+
 ## Scope and changes
 
 - Keep LuCI, SSH, BusyBox NTP, OpenClash 0.48.002 and its APK dependencies,
@@ -163,13 +199,14 @@ is a bounded set of package inputs, not the final installed list;
 `official-indexes.lock.json` pins the original signed metadata used to install them.
 `modules.lock.json` records actual ophub module paths, hashes and dependencies.
 Missing/deleted assets or hash mismatches stop the build; no latest-version fallback.
-The five original signed indexes are vendored under `indexes/` (about 1.4 MB).
-This matters: the live 25.12.6 LuCI index already advanced during preparation;
-a versioned release directory is not a frozen package snapshot. The locked
-`luci-base` URL now returns 404. Only the old LuCI payloads are therefore vendored
-under `payloads/`, verified against the same original signed index and SHA-256
-locks; the other APKs still use their exact locked URLs. No silent version update
-or unsigned replacement is permitted.
+The five reviewed signed indexes are vendored under `indexes/` (about 1.4 MB).
+A versioned release directory is not a frozen package snapshot: the authorized
+2026-12-01 refresh updates package locks and corresponding signed indexes together.
+All APKs now use exact official URLs; the superseded `payloads/` snapshots are
+removed. No silent version update or unsigned replacement is permitted. Use a
+fresh cache after an index-lock update: stale same-path indexes fail verification
+rather than being silently replaced. `--verify-only` checks source/boot inputs
+and the release manifest, not the official APK dependency closure.
 
 Existing validated SDK/ImageBuilder downloads can be supplied with `--cache`.
 Verification-only usage: `python3 config/n1-stable/build.py --verify-only
