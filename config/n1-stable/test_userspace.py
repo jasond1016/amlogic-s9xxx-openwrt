@@ -1,0 +1,200 @@
+import contextlib
+import hashlib
+import io
+import os
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import userspace as tool
+
+
+class UserspaceReviewTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.profile = self.root / 'config/n1-stable'
+        self.profile.mkdir(parents=True)
+        for name, value in [('official-apks.lock.json', []), ('official-indexes.lock.json',
+                            [{'file': 'indexes/1/packages.adb'}])]:
+            tool.save(self.profile / name, value)
+        (self.profile / 'indexes/1').mkdir(parents=True)
+        (self.profile / 'indexes/1/packages.adb').write_bytes(b'old index')
+        (self.profile / 'packages.txt').write_text('new-app\n-old-app\n')
+        (self.profile / 'openclash-offline-init.patch').write_text('patch')
+        for name in ('etc/fstab', 'etc/config/fstab'):
+            p = self.root / 'make-openwrt/openwrt-files/common-files' / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text('fstab')
+        self.addCleanup(patch.stopall)
+        patch.object(tool, 'HERE', self.profile).start()
+        patch.object(tool, 'REPO', self.root).start()
+        self.work = self.root / '.amp/in/review'
+        self.work.mkdir(parents=True)
+        (self.work / 'profile').mkdir()
+        self.report = {'schema': 1, 'source': tool.fingerprint(), 'packages': [],
+                       'blockers': [], 'files': {}}
+
+    def review(self):
+        tool.save(self.work / 'review.json', self.report)
+        return tool.sha(self.work / 'review.json')
+
+    def source_bytes(self):
+        return {str(p): p.read_bytes() for p in self.profile.rglob('*') if p.is_file()}
+
+    def test_classification_distinguishes_same_version_replacement_from_upgrade(self):
+        old = {'version': '1-r2', 'sha256': 'old'}
+        for new, expected in [(dict(old), 'unchanged'),
+                              ({'version': '1-r2', 'sha256': 'new'}, 'same-version-content-changed'),
+                              ({'version': '1-r4', 'sha256': 'new'}, 'version-changed'),
+                              (None, 'missing')]:
+            with self.subTest(expected=expected):
+                self.assertEqual(tool.classify(old, new), expected)
+        self.assertEqual(tool.classify(None, old), 'added')
+
+    def test_dependency_and_script_diffs_include_actual_old_and_new_values(self):
+        old = {'info': {'depends': ['liba=2', '!conflict'], 'provides': ['dns=2']},
+               'scripts': {'post-install': 'old script'}}
+        new = {'info': {'depends': ['liba=3', 'libb'], 'provides': ['dns=3']},
+               'scripts': {'post-install': 'new script'}, 'triggers': ['/etc/new']}
+        changes = tool.metadata_changes(old, new)
+        self.assertEqual(changes['depends'], {'old': ['liba=2', '!conflict'], 'new': ['liba=3', 'libb']})
+        self.assertEqual(changes['scripts']['new'], {'post-install': 'new script'})
+        self.assertEqual(set(changes), {'depends', 'provides', 'scripts', 'triggers'})
+        self.assertEqual(tool.metadata_changes(new, new), {})
+
+    def test_world_applies_app_additions_and_exclusions_to_pinned_baseline(self):
+        path = self.work / 'world'
+        path.write_text('libc=1.2\nold-app=3\nexisting-app\n')
+        self.assertEqual(tool.world_selection(path), ['existing-app', 'libc=1.2', 'new-app'])
+
+    def test_check_mode_leaves_source_unchanged(self):
+        before = self.source_bytes()
+        # Service boundary only: real signature/solver tests run with the host apk.
+        def check(args, work):
+            self.assertFalse(args.refresh)
+            tool.save(work / 'review.json', {'summary': {'unchanged': 2}, 'blockers': []})
+            return {'summary': {'unchanged': 2}, 'blockers': []}
+        args = []
+        for option in ('imagebuilder', 'cache', 'local-repo', 'local-public-key', 'world'):
+            args.extend(['--' + option, str(self.work)])
+        with patch.object(tool, 'audit', side_effect=check), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(tool.main(args), 0)
+        self.assertEqual(self.source_bytes(), before)
+
+    def test_refresh_without_matching_approval_never_changes_locks(self):
+        before = self.source_bytes()
+        self.review()
+        for supplied in (None, 'wrong digest'):
+            args = ['--refresh', str(self.work)]
+            if supplied:
+                args += ['--approve-report', supplied]
+            with self.assertRaisesRegex(RuntimeError, 'Refresh requires'):
+                tool.main(args)
+        self.assertEqual(self.source_bytes(), before)
+
+    def test_version_and_metadata_changes_have_separate_acceptance_gates(self):
+        self.report['packages'] = [{'category': 'version-changed', 'changes': {'depends': 'changed'}}]
+        digest = self.review()
+        with self.assertRaisesRegex(RuntimeError, 'Version changes'):
+            tool.verify_review(self.work, digest, False, True)
+        with self.assertRaisesRegex(RuntimeError, 'Dependency/closure/scripts'):
+            tool.verify_review(self.work, digest, True, False)
+        self.assertEqual(tool.verify_review(self.work, digest, True, True), self.report)
+
+    def test_blockers_and_changed_source_or_candidate_invalidate_approval(self):
+        self.report['blockers'] = ['package missing or signature invalid']
+        with self.assertRaisesRegex(RuntimeError, 'blockers'):
+            tool.verify_review(self.work, self.review(), True, True)
+        self.report['blockers'] = []
+        candidate = self.work / 'candidate.apk'
+        candidate.write_bytes(b'audited')
+        self.report['files'] = {'candidate.apk': tool.sha(candidate)}
+        digest = self.review()
+        candidate.write_bytes(b'changed')
+        with self.assertRaisesRegex(RuntimeError, 'candidate changed'):
+            tool.verify_review(self.work, digest, True, True)
+        (self.profile / 'packages.txt').write_text('different request')
+        with self.assertRaisesRegex(RuntimeError, 'source inputs changed'):
+            tool.verify_review(self.work, digest, True, True)
+
+    def test_failed_validation_does_not_publish_even_an_approved_refresh(self):
+        before = self.source_bytes()
+        digest = self.review()
+        for failure in ('UNTRUSTED signature', 'ADB integrity error', 'unsatisfied dependency', 'finalizer failed'):
+            with self.subTest(failure=failure), patch.object(tool, 'validate', side_effect=RuntimeError(failure)):
+                with self.assertRaisesRegex(RuntimeError, failure):
+                    tool.main(['--refresh', str(self.work), '--approve-report', digest])
+                self.assertEqual(self.source_bytes(), before)
+
+    def test_approved_refresh_publishes_complete_candidate_and_rolls_back_write_failure(self):
+        for name in ('official-apks.lock.json', 'official-indexes.lock.json', 'indexes/1/packages.adb'):
+            p = self.work / 'profile' / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes((self.profile / name).read_bytes() if name.endswith('.json') else b'new index')
+        tool.save(self.work / 'profile/official-apks.lock.json', [{'name': 'new-app', 'version': '2'}])
+        before = self.source_bytes()
+        real_replace = tool.os.replace
+        calls = 0
+        def fail_second(source, target):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError('simulated write failure')
+            real_replace(source, target)
+        with patch.object(tool.os, 'replace', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'simulated write'):
+                tool.apply_refresh(self.work, tool.fingerprint())
+        self.assertEqual(self.source_bytes(), before)
+        tool.apply_refresh(self.work, tool.fingerprint())
+        self.assertEqual(tool.load(self.profile / 'official-apks.lock.json'), [{'name': 'new-app', 'version': '2'}])
+        self.assertEqual((self.profile / 'indexes/1/packages.adb').read_bytes(), b'new index')
+
+
+class AuthenticatedPayloadTest(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('N1_TEST_APK'), 'set N1_TEST_APK to the pinned host apk for solver regression')
+    def test_real_solver_rejects_unknown_constraints_instead_of_returning_empty_success(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            root = work / 'root'
+            tool.new_root(root)
+            keys = work / 'keys'
+            keys.mkdir()
+            repositories = work / 'repositories'
+            repositories.write_text('')
+            with self.assertRaisesRegex(RuntimeError, 'n1-missing-package'):
+                tool.solve(Path(os.environ['N1_TEST_APK']), root, keys, repositories, ['n1-missing-package=987'])
+
+    def test_metadata_and_each_file_must_match_authenticated_hashes(self):
+        def block(kind, data):
+            result = struct.pack('<I', (kind << 30) | (len(data) + 4)) + data
+            return result + b'\0' * (-len(result) % 8)
+        # Independent expected values and asymmetric directory/file positions.
+        metadata = {'paths': [{}, {'files': [{'target': 'symlink'},
+                     {'size': 3, 'hash': hashlib.sha256(b'abc').hexdigest()},
+                     {'size': 0, 'hash': hashlib.sha256(b'').hexdigest()}]}]}
+        raw = b'ADB.pckg' + block(0, b'signed metadata') + block(2, struct.pack('<II', 2, 2) + b'abc')
+        digest = hashlib.sha256(b'signed metadata').hexdigest()
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'package.apk'
+            path.write_bytes(raw)
+            tool.verify_payload(path, metadata, digest)
+            with self.assertRaisesRegex(RuntimeError, 'metadata hash mismatch'):
+                tool.verify_payload(path, metadata, '0' * 64)
+            metadata['paths'][1]['files'][2]['hash'] = '0' * 64
+            with self.assertRaisesRegex(RuntimeError, 'Empty-file hash mismatch'):
+                tool.verify_payload(path, metadata, digest)
+            metadata['paths'][1]['files'][2]['hash'] = hashlib.sha256(b'').hexdigest()
+            path.write_bytes(raw.replace(b'abc', b'abd'))
+            with self.assertRaisesRegex(RuntimeError, 'Payload hash/length mismatch'):
+                tool.verify_payload(path, metadata, digest)
+            path.write_bytes(raw[:8] + block(0, b'signed metadata'))
+            with self.assertRaisesRegex(RuntimeError, 'Missing ADB'):
+                tool.verify_payload(path, metadata, digest)
+
+
+if __name__ == '__main__':
+    unittest.main()

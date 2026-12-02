@@ -222,6 +222,104 @@ The ophub kernel/boot assets have pinned hashes, not independently authenticated
 author signatures. An ephemeral local build key attests reviewed packaging only;
 its private half is never included in firmware or uploaded artifacts.
 
+## Userspace check and approved refresh
+
+`userspace.py` is a Linux/WSL review tool, separate from `build.py`. Its default
+mode checks current official inputs without modifying repository locks or indexes.
+Use it for application additions, userspace updates and package mismatches, not
+mechanically for configuration/documentation edits or as part of a kernel update.
+The repository skill at `.agents/skills/checking-n1-userspace/SKILL.md` describes
+task selection and approval boundaries; root `AGENTS.md` provides its explicit path.
+Start Amp with this repository as its workspace for local skill discovery. A session
+started from a parent directory does not necessarily register skills inside nested
+repositories: this session's parent workspace did not list this skill after reload.
+In that case explicitly read `<repository>/AGENTS.md` and the skill at the path
+above, and run commands with the repository root as the working directory. Merely
+changing a shell command's directory does not change the session's skill registry.
+Automatic discovery from a repository-root session and task-trigger behavior have
+not been evaluated; no model-evaluation threads were created.
+
+Prerequisites are Python 3.11+, curl, tar, host depmod, and an existing extracted
+hash-locked ImageBuilder with its host apk/zstd. Supply an existing input cache
+containing the pinned ImageBuilder archive, and a signed local repository with
+exactly its three bundled inputs plus the previously built OpenClash APK and its
+**public** signing key. No private key is needed. The ImageBuilder archive hash
+authenticates the host apk and official public key before use. Missing artifacts
+are a prerequisite to resolve, not permission to build a new image or request secrets.
+
+Supply an audited pre-kernel-swap `etc/apk/world` from the existing build tree.
+The tool preserves its base constraints and applies additions/exclusions from
+`packages.txt`; review this world when adding or removing an application. Do not
+use the post-finalizer filesystem, where APK/world is deliberately removed.
+
+From the repository root, using paths to those existing inputs:
+
+```sh
+python3 -B config/n1-stable/userspace.py \
+  --imagebuilder /path/to/pinned-imagebuilder \
+  --cache /path/to/verified-input-cache \
+  --local-repo /path/to/existing-signed-local-repo \
+  --local-public-key /path/to/local-public-key.pem \
+  --world /path/to/audited/etc/apk/world \
+  --work .amp/in/userspace-review
+```
+
+The work directory must be new and under repository `.amp/in/`; the tool chooses
+a fresh directory there when `--work` is omitted. Keep `/.amp/in/` in the local
+Git exclude file. It holds temporary downloads, a candidate profile, public keys,
+old/new metadata and `review.md`/`review.json`, not a permanent snapshot store.
+Only check mode contacts official URLs. `--feed-dir /path/to/replay` instead reads
+`indexes/0..4/packages.adb` there and exact content-addressed APKs from `--cache`;
+this explicitly labelled offline replay is not a current-upstream availability check.
+
+Checks verify old locked index hashes/signatures, current index signatures,
+APK metadata against signed entries, every regular-file payload hash/length,
+and dependency solving with apk's real solver and local-first repository order.
+The report classifies unchanged, same-version content changes, version changes,
+added/removed closure members, missing packages and verification failures. It
+includes old/new dependencies, provides, install-if, scripts and triggers. An
+unavailable hash-matching old APK blocks script comparison and refresh; it never
+silently downloads a replacement as if it were the old package. Changed kmods
+require a separate kernel review rather than being accepted in userspace refresh.
+Dependency/index failures produce `failure.json` and a nonzero exit; per-package
+failures appear as blockers in the review. A successful check is not approval:
+review changed payload/source behavior and metadata before accepting a candidate.
+
+After the user explicitly approves that candidate and any version/metadata
+changes, use the printed SHA-256 of the exact `review.json`:
+
+```sh
+python3 -B config/n1-stable/userspace.py \
+  --refresh .amp/in/userspace-review --approve-report APPROVED_REVIEW_SHA256
+```
+
+Add `--accept-version-changes` only when the user accepted the listed upgrades;
+add `--accept-metadata-changes` only when they accepted dependency/closure or
+script/trigger changes. These flags record a human decision, not proof of one.
+The source fingerprint and every reviewed candidate file must still match.
+No redownload, implicit approval, signature bypass or fallback occurs on refresh.
+
+Before replacing the two locks and corresponding original signed indexes,
+refresh performs strict offline installation without target scripts, checks
+installed versions/closure, invokes the existing full finalizer and runs all
+`test_*.py` regressions. Its cache must also contain the exact pinned kernel,
+`bootfs/uEnv.txt` and compressed mihomo inputs. It uses real package/kernel/boot
+payloads with a synthetic public SSH key and representative boot/service links;
+it does not invoke ImageBuilder packaging, mounts or target code. Failed validation
+leaves source locks unchanged; replacement errors restore the previous bytes.
+Multi-file replacement is not crash-atomic across power loss/process termination;
+inspect Git state before resuming an interrupted refresh. Disposable validation
+trees are removed; keep review evidence until reviewed, then delete unused work.
+
+This is not ARM execution, target install-script, full image, boot or traffic
+acceptance. Existing `build.py` errors and strict build checks remain unchanged.
+Neither mode commits/pushes, starts workflows or accesses N1. Run local regressions
+with `python3 -B -m unittest discover -s config/n1-stable -p 'test_*.py' -v`.
+Set `N1_TEST_APK=/path/to/pinned-imagebuilder/staging_dir/host/bin/apk` to include
+the real-host solver regression; without it that one test is explicitly skipped.
+The solver first requires `add --simulate` to accept the entire world, because
+`query --recursive` alone can silently omit unknown constraints and exit zero.
+
 ## GitHub approval gates
 
 The user created the public fork `jasond1016/amlogic-s9xxx-openwrt`, approved
