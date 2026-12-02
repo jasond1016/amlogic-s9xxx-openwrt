@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 
+import kernel
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -204,20 +206,18 @@ def finalize(root, boot, uuid, stage):
         (root / 'sbin' / command).symlink_to('kmod')
     release = '6.12.120-ophub'
     modules = root / 'lib/modules' / release
-    locked = json.loads((HERE / 'modules.lock.json').read_text(encoding='utf-8-sig'))
+    kernel_record = json.loads((stage / 'provenance/kernel-build.json').read_text())
+    kernel.verify_tree(root, boot, kernel_record)
+    locked = kernel_record['modules']
     keep = {p['file']: p for p in locked}
     for path in modules.rglob('*.ko'):
         if path.is_symlink() or str(path.relative_to(modules)) not in keep:
             remove(path)
-    for file, item in keep.items():
-        p = modules / file
-        if hashlib.sha256(p.read_bytes()).hexdigest() != item['sha256']:
-            raise RuntimeError('Module payload mismatch: ' + file)
-    builtin = (modules / 'modules.builtin').read_text()
-    if hashlib.sha256(builtin.encode()).hexdigest() != '5c9fbe083e972705e131311d000b9b5f600929a2da370a182129bc6beef0f25a':
-        raise RuntimeError('Kernel builtin metadata mismatch')
     (modules / 'modules.order').write_text(''.join(file + '\n' for file in keep))
-    subprocess.run(['depmod', '-b', str(root), release], check=True)
+    result = subprocess.run(['depmod', '-e', '-F', str(boot / ('System.map-' + release)),
+                             '-b', str(root), release], check=True, capture_output=True, text=True)
+    if 'unknown symbol' in result.stderr.lower():
+        raise RuntimeError('Kernel/module exported symbol mismatch: ' + result.stderr)
     configure_module_autoload(root, boot, locked)
     dtb = boot / 'dtb/amlogic/meson-gxl-s905d-phicomm-n1.dtb'
     if not dtb.is_file():

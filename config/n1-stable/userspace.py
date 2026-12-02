@@ -15,11 +15,11 @@ import shutil
 import struct
 import subprocess
 import sys
-import tarfile
 import tempfile
 import zlib
 
 import build
+import kernel
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -386,26 +386,18 @@ def validate(work, report):
                 raise RuntimeError('Installed version differs from candidate: ' + entry['name'])
         if len(installed) != report['closure_packages']:
             raise RuntimeError('Installed dependency closure differs from review')
-        kernel = next(a for a in build.LOCK['assets'] if a['file'] == build.LOCK['kernel_release'].removesuffix('-ophub') + '.tar.gz')
+        kernel_item = next(a for a in build.LOCK['assets'] if a['file'] == build.LOCK['kernel_release'].removesuffix('-ophub') + '.tar.gz')
         release = build.LOCK['kernel_release']
         locked = load(profile / 'modules.lock.json')
         shutil.rmtree(root / 'lib/modules')
-        with tarfile.open(build.fetch(kernel, cache, offline=True)) as outer:
-            version = release.removesuffix('-ophub')
-            for kind in ('boot', 'modules', 'dtb-amlogic'):
-                with tarfile.open(fileobj=outer.extractfile(f'{version}/{kind}-{release}.tar.gz'), mode='r:gz') as archive:
-                    if kind == 'modules':
-                        pairs = [(release + '/' + p['file'], root / 'lib/modules' / release / p['file']) for p in locked]
-                        pairs += [(release + '/' + p, root / 'lib/modules' / release / p) for p in ('modules.builtin', 'modules.builtin.modinfo')]
-                    elif kind == 'boot':
-                        pairs = [(f'vmlinuz-{release}', boot / 'zImage'), (f'uInitrd-{release}', boot / 'uInitrd'),
-                                 (f'config-{release}', boot / f'config-{release}')]
-                    else:
-                        name = 'meson-gxl-s905d-phicomm-n1.dtb'
-                        pairs = [(name, boot / 'dtb/amlogic' / name)]
-                    for source, dest in pairs:
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_bytes(archive.extractfile(source).read())
+        # Userspace refresh remains offline and explicitly reviewed. Its audited
+        # baseline is NOT presented as the current official kernel build policy.
+        kernel_work = folder / 'kernel'
+        kernel_record = kernel.inspect_archive(build.fetch(kernel_item, cache, offline=True), kernel_work)
+        kernel_record['policy'] = 'offline pinned baseline for userspace validation only'
+        shutil.copytree(kernel_work / 'payload/root/lib/modules', root / 'lib/modules')
+        shutil.copytree(kernel_work / 'payload/boot', boot, dirs_exist_ok=True)
+        save(stage / 'provenance/kernel-build.json', kernel_record)
         boot_item = next(p for p in load(HERE / 'boot-inputs.lock.json') if p['file'] == 'bootfs/uEnv.txt')
         shutil.copy2(build.fetch(boot_item, cache, offline=True), boot / 'uEnv.txt')
         for name in ('etc/fstab', 'etc/config/fstab'):

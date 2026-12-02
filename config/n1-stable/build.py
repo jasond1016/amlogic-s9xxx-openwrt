@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
+import kernel
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 LOCK = json.loads((HERE / 'inputs.lock.json').read_text(encoding='utf-8-sig'))
@@ -94,19 +96,27 @@ def main():
     parser.add_argument('--verify-only', action='store_true')
     parser.add_argument('--offline', action='store_true')
     args = parser.parse_args()
+    if not args.verify_only and (os.environ.get('GITHUB_ACTIONS') != 'true'
+                                or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted'):
+        raise RuntimeError('Full build/loop-image packaging is permitted only on a GitHub-hosted runner')
     cache, work = args.cache.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
-    assets = {a['file']: fetch(a, cache, args.offline) for a in LOCK['assets']}
+    if args.offline:
+        raise RuntimeError('Current official kernel identity requires online API checks; no offline build fallback')
+    if LOCK['kernel_release'] != kernel.RELEASE:
+        raise RuntimeError('Kernel version policy differs from the selected N1 release')
+    assets = {a['file']: fetch(a, cache, args.offline) for a in LOCK['assets']
+              if a['file'] != kernel.VERSION + '.tar.gz'}
+    kernel_work = work / 'kernel'
+    kernel.prepare_current(cache, kernel_work)
     boot = json.loads((HERE / 'boot-inputs.lock.json').read_text(encoding='utf-8-sig'))
     for item in boot:
         fetch(item, cache, args.offline)
     verify_release(cache, work, args.offline)
     if args.verify_only:
-        print('PASS: pinned source assets, boot inputs and signed release manifest')
+        print('PASS: pinned userspace/boot inputs, signed release manifest and current fixed-version N1 kernel')
         return
-    if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
-        raise RuntimeError('Full build/loop-image packaging is permitted only on a GitHub-hosted runner')
     ib = work / 'imagebuilder'
     sdk = work / 'sdk'
     if ib.exists() or sdk.exists():
@@ -187,11 +197,12 @@ def main():
     output = REPO / 'openwrt-armsr'
     output.mkdir(exist_ok=True)
     shutil.copy2(rootfs, output / rootfs.name)
-    extract(assets['6.12.120.tar.gz'], REPO / 'make-openwrt/kernel/stable')
+    shutil.copytree(kernel_work / kernel.VERSION, REPO / 'make-openwrt/kernel/stable' / kernel.VERSION)
     stage = work / 'pack'
     for path in ('common/etc/config', 'common/sbin', 'platform/amlogic/bootfs', 'different', 'uboot/amlogic/overload', 'uboot/amlogic/bootloader'):
         (stage / path).mkdir(parents=True, exist_ok=True)
     (stage / 'provenance').mkdir(exist_ok=True)
+    shutil.copy2(kernel_work / 'kernel-build.json', stage / 'provenance/kernel-build.json')
     shutil.copy2(ib / 'keys/local-public-key.pem', stage / 'provenance/openclash-build-public.pem')
     (stage / 'provenance/userspace-build.json').write_text(json.dumps({
         'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),

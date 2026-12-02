@@ -3,9 +3,58 @@
 Preparation branch based on ophub/amlogic-s9xxx-openwrt commit
 `30551662cadb27d89c92e4f470337fff5d7d30ab`. This is not official OpenWrt
 N1 hardware support. The userspace is supported OpenWrt 25.12.6; the N1 kernel
-is the separately pinned ophub 6.12.120. No new image has been boot-tested.
+is fixed at ophub 6.12.120, accepting the current official same-version rebuild.
+No new image has been boot-tested.
 
-## Kernel 6.12.120 input review
+## Fixed-version current official kernel policy
+
+Production builds select only `ophub/kernel`, tag `kernel_stable`, asset
+`6.12.120.tar.gz`. They do not upgrade versions/branches or fall back to another
+kernel. A same-name official rebuild is accepted if its integrity and independent
+N1 compatibility checks pass; a changed historical SHA alone no longer blocks it.
+
+`kernel.py` checks fresh GitHub release metadata and requires the official asset
+ID, name, URL, uploaded state, positive size and SHA-256 digest. It verifies the
+downloaded bytes, then rereads both release and individual asset metadata to
+reject replacement/in-place update races. Missing digest, API failure/rate limit,
+disagreement or corruption fails closed. The cache is addressed by asset ID and
+digest; a stale flat version-named cache is never used as a current asset.
+
+All six internal archive checksums and the fixed-version layout must match.
+One archive supplies kernel/config/System.map/initrd/DTB/modules/builtin metadata.
+Independent checks retain N1/S905D DTB identity, required storage/Ethernet/USB/MMC/
+filesystem/watchdog/networking builtins, AArch64 image and version, embedded config
+equality, ramdisk header/data CRC and matching raw initrd, initramfs init/module
+release, and the reviewed 35-module path/name/dependency closure and vermagic.
+Per-build hashes are generated only after these checks; finalization rechecks
+staged bytes and runs depmod with that archive's System.map, rejecting unknown
+symbols. A coherent hash manifest is not itself proof of hardware compatibility.
+
+Provenance `kernel-build.json` records the actual API asset ID/timestamps/digest,
+outer and inner hashes, actual module/builtin/boot hashes and archive/module changes
+from the reviewed baseline. `final-image.json` records the retained module and boot
+hashes. Formal locks are not automatically rewritten. **The same checkout on
+different days may produce different kernel bytes.** GitHub HTTPS/API digest is
+the trust boundary, not an independent author signature or runtime ABI proof.
+
+The old kernel hashes in `inputs.lock.json` and `modules.lock.json` remain audit
+baselines; module names, paths and dependencies remain independent policy.
+Explicitly approved userspace-only offline validation still uses the strict
+hash-pinned historical kernel and labels its manifest as an offline baseline.
+It neither refreshes the production kernel nor relaxes userspace approval gates.
+
+Local validation checked official asset `822034254`, 117608115 bytes, SHA-256
+`b82aedcbc70854809db627139404578db6b264b0504b524fc224aaaa87bb444b`.
+It differs from the historical archive while this rebuild's 35 retained module
+hashes remain unchanged. Real strict offline installation of 167 packages and
+the full finalizer passed with this kernel and, separately, the historical
+userspace-validation kernel; both retained 35 modules and unchanged boot hashes.
+All 27 regressions passed, including the real-host APK solver. Local full-build
+and offline-current-asset attempts were rejected as intended. These checks use
+representative boot/service links and no target scripts/ARM execution, mounts,
+complete image packaging or device testing; they are not boot/runtime ABI proof.
+
+### Historical 6.12.120 baseline review
 
 The `ophub/kernel` `kernel_stable` asset `815553868` was downloaded and checked
 against its GitHub digest: `6.12.120.tar.gz`, 116604324 bytes, SHA-256
@@ -15,8 +64,9 @@ original locked 6.12.119 DTB; the kernel, initrd and all 35 retained modules are
 new inputs. Their paths and dependencies remain unchanged. The new
 `modules.builtin` SHA-256 is
 `5c9fbe083e972705e131311d000b9b5f600929a2da370a182129bc6beef0f25a`.
-Update the archive lock, module hashes and version/builtin assertions together;
-never mix the old kernel with new modules or bypass a hash mismatch.
+This historical coordinated lock update predates the current policy above.
+Production now derives matching per-build hashes from one verified archive;
+never mix payloads from separate archives or bypass an integrity failure.
 
 Static checks of the actual 35-module subset passed `depmod` with the candidate
 `System.map` and `modprobe --show-depends`; no target modules were loaded.
@@ -36,7 +86,8 @@ change bootloader inputs, upgrade other userspace locks or move to 6.18.
 The current work is local source/lock preparation, not a new image build or N1
 acceptance test. Full packaging, ARM module loading, boot and network behavior
 remain unverified. Matching version strings and static dependency checks are not
-runtime ABI proof; future same-name asset changes must still stop the build.
+runtime ABI proof; future integrity or N1 compatibility failures still stop the
+build, even if GitHub authenticates a same-name replacement.
 
 ## Userspace input review, 2026-12-01
 
@@ -196,13 +247,16 @@ source-only update.
 
 ## Inputs, reuse and reproducibility
 
-`inputs.lock.json` fixes release, kernel and source assets. `boot-inputs.lock.json`
+`inputs.lock.json` fixes userspace release/source assets and the historical kernel
+baseline; production uses the fixed-version current-official policy above.
+`boot-inputs.lock.json`
 fixes each actually used Armbian/U-Boot file by commit and content hash; no moving
 firmware or luci-app-amlogic repositories are fetched. `official-apks.lock.json`
 is a bounded set of package inputs, not the final installed list;
 `official-indexes.lock.json` pins the original signed metadata used to install them.
-`modules.lock.json` records actual ophub module paths, hashes and dependencies.
-Missing/deleted assets or hash mismatches stop the build; no latest-version fallback.
+`modules.lock.json` records reviewed module paths/dependencies and baseline hashes;
+actual production module hashes come from the per-build manifest.
+Missing/deleted assets or integrity failures stop the build; no latest-version fallback.
 The five reviewed signed indexes are vendored under `indexes/` (about 1.4 MB).
 A versioned release directory is not a frozen package snapshot: the authorized
 2026-12-01 refresh updates package locks and corresponding signed indexes together.
@@ -210,11 +264,14 @@ All APKs now use exact official URLs; the superseded `payloads/` snapshots are
 removed. No silent version update or unsigned replacement is permitted. Use a
 fresh cache after an index-lock update: stale same-path indexes fail verification
 rather than being silently replaced. `--verify-only` checks source/boot inputs
-and the release manifest, not the official APK dependency closure.
+and the release manifest plus current kernel compatibility, not the official APK
+dependency closure.
 
 Existing validated SDK/ImageBuilder downloads can be supplied with `--cache`.
 Verification-only usage: `python3 config/n1-stable/build.py --verify-only
---offline --cache /path/to/seeded-cache --work /path/to/isolated-work`.
+--cache /path/to/seeded-cache --work /path/to/new-isolated-work`.
+Current official identity requires online API checks even with a seeded cache;
+`build.py --offline` fails closed instead of presenting an old asset as current.
 Use `--verify-only` locally: full image-file/loop packaging is restricted to the
 approved GitHub-hosted runner. Reuse downloaded inputs, not mutated SDK outputs.
 
@@ -222,8 +279,9 @@ The workflow pins checkout/upload actions to commits and records the checkout,
 runner OS/packages, locks, pre-swap package manifest, final module manifest and
 artifact checksums. Host apt packages follow Ubuntu's signed repository and are
 recorded, not version-locked: this is input-traceable, **not bit-for-bit reproducible**.
-The ophub kernel/boot assets have pinned hashes, not independently authenticated
-author signatures. An ephemeral local build key attests reviewed packaging only;
+The kernel has per-build GitHub API digests; separate bootloader assets remain
+hash-pinned, without independently authenticated author signatures.
+An ephemeral local build key attests reviewed packaging only;
 its private half is never included in firmware or uploaded artifacts.
 
 ## Userspace check and approved refresh
@@ -307,7 +365,10 @@ Before replacing the two locks and corresponding original signed indexes,
 refresh performs strict offline installation without target scripts, checks
 installed versions/closure, invokes the existing full finalizer and runs all
 `test_*.py` regressions. Its cache must also contain the exact pinned kernel,
-`bootfs/uEnv.txt` and compressed mihomo inputs. It uses real package/kernel/boot
+`bootfs/uEnv.txt` and compressed mihomo inputs. This userspace-only validation
+uses a labelled offline-baseline kernel manifest with the independent checks
+above; it does not acquire or approve a current production kernel.
+It uses real package/kernel/boot
 payloads with a synthetic public SSH key and representative boot/service links;
 it does not invoke ImageBuilder packaging, mounts or target code. Failed validation
 leaves source locks unchanged; replacement errors restore the previous bytes.

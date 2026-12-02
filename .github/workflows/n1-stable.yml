@@ -38,9 +38,9 @@ jobs:
           git rev-parse HEAD > out/n1-stable/checkout.txt
           dpkg-query -W > out/n1-stable/runner-packages.txt
           cat /etc/os-release > out/n1-stable/runner-os.txt
-      - name: Check profile selection regressions
-        run: python3 config/n1-stable/test_build.py -v
-      - name: Build signed userspace and pinned N1 image
+      - name: Check N1 profile and kernel policy regressions
+        run: python3 -B -m unittest discover -s config/n1-stable -p 'test_*.py' -v
+      - name: Build signed userspace and fixed-version N1 image
         run: python3 config/n1-stable/build.py
       - name: Upload image and provenance only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
