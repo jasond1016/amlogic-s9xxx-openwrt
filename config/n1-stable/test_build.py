@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from build import select_rootfs
-from finalize import configure_dnsmasq, configure_module_autoload, configure_ntp, configure_openclash
+from finalize import configure_dnsmasq, configure_module_autoload, configure_ntp, configure_openclash, configure_system
 
 
 class RootfsSelectionTest(unittest.TestCase):
@@ -64,6 +64,26 @@ class FinalizerServicePolicyTest(unittest.TestCase):
         for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d', 'etc/config', 'etc/rc.d'):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.boot.mkdir()
+
+    def test_system_factory_defaults_use_utc_plus_eight_and_preserve_other_settings(self):
+        configure_system(self.root)
+        sections = {}
+        for line in (self.root / 'etc/config/system').read_text().splitlines():
+            words = shlex.split(line, comments=True)
+            if not words:
+                continue
+            if words[0] == 'config':
+                section = tuple(words[1:])
+                self.assertNotIn(section, sections)
+                sections[section] = {}
+            else:
+                self.assertIn(words[0], ('option', 'list'))
+                self.assertEqual(len(words), 3)
+                sections[section].setdefault(words[1], []).append(words[2])
+        self.assertEqual(sections, {
+            ('system',): {'hostname': ['n1'], 'timezone': ['CST-8'], 'zonename': ['Asia/Shanghai']},
+            ('timeserver', 'ntp'): {'enabled': ['1'], 'enable_server': ['0'],
+                                   'server': ['0.openwrt.pool.ntp.org', '1.openwrt.pool.ntp.org']}})
 
     def test_dnsmasq_factory_defaults_use_loopback_and_auto_upstream_without_dhcp(self):
         path = self.root / 'etc/config/dhcp'

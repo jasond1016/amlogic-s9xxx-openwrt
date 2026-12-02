@@ -118,6 +118,10 @@ commit/push and manual CI remain separately authorized.
   refreshing its resolver bind mount after netifd's atomic replacement. Identical
   content does not restart it. Keep the jail, capabilities, NTP sources and timezone;
   do not work around stale DNS with fixed server IPs or unconditional restarts.
+- Set the factory system timezone to UTC+8: `zonename='Asia/Shanghai'` and
+  `timezone='CST-8'` (POSIX reverses the sign; `CST+8` would mean UTC-8).
+  Keep hostname `n1`, NTP enabled, NTP serving disabled and both existing pool
+  servers unchanged. This affects newly built firmware, not an already running N1.
 - Set OpenClash's `lan_interface_name` to `eth0`, matching this image's DHCP-client
   device. Version 0.48.002's default address pipeline can return an empty static
   UCI address without reaching its runtime fallback. Do not add a static LAN IP

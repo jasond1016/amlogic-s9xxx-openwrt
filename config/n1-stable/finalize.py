@@ -20,6 +20,14 @@ def remove(path):
         shutil.rmtree(path)
 
 
+def configure_system(root):
+    (root / 'etc/config/system').write_text(
+        "config system\n\toption hostname 'n1'\n\toption timezone 'CST-8'\n"
+        "\toption zonename 'Asia/Shanghai'\n\nconfig timeserver 'ntp'\n"
+        "\toption enabled '1'\n\toption enable_server '0'\n"
+        "\tlist server '0.openwrt.pool.ntp.org'\n\tlist server '1.openwrt.pool.ntp.org'\n")
+
+
 def configure_ntp(root):
     init = root / 'etc/init.d/sysntpd'
     text = init.read_text()
@@ -175,11 +183,7 @@ def finalize(root, boot, uuid, stage):
     shadow.write_text(re.sub(r'^root:[^:]*:', 'root:!:', shadow.read_text(), count=1, flags=re.M))
     shadow.chmod(0o600)
     # Root password is locked: set it over key-authenticated SSH before LuCI login.
-    system = root / 'etc/config/system'
-    system.write_text("config system\n\toption hostname 'n1'\n\toption timezone 'JST-9'\n"
-                      "\toption zonename 'Asia/Tokyo'\n\nconfig timeserver 'ntp'\n"
-                      "\toption enabled '1'\n\toption enable_server '0'\n"
-                      "\tlist server '0.openwrt.pool.ntp.org'\n\tlist server '1.openwrt.pool.ntp.org'\n")
+    configure_system(root)
     configure_ntp(root)
     configure_dnsmasq(root)
     configure_openclash(root)
