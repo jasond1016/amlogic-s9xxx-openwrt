@@ -1,0 +1,17 @@
+--- a/root/usr/sbin/openwrt-update-amlogic
++++ b/root/usr/sbin/openwrt-update-amlogic
+@@ -516,5 +516,5 @@
+ # if not backup, then force rewrite the etc/docker/daemon.json
+-if [ "${BR_FLAG}" -eq 0 ]; then
++if [ "${BR_FLAG}" -eq 0 ] && [ -x ./etc/init.d/dockerd ]; then
+     cat >./etc/docker/daemon.json <<EOF
+ {
+   "bip": "172.31.0.1/24",
+@@ -679,6 +679,6 @@
+ mv ./etc/rc.local ./etc/rc.local.orig
+ cat >"./etc/rc.local" <<EOF
+-if ! ls /etc/rc.d/S??dockerd >/dev/null 2>&1;then
++if [ -x /etc/init.d/dockerd ] && ! ls /etc/rc.d/S??dockerd >/dev/null 2>&1;then
+     /etc/init.d/dockerd enable
+     /etc/init.d/dockerd start
+ fi

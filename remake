@@ -1308,6 +1308,13 @@ EOF
     install_menu=$(echo "${model_txt}" | awk -F'/' '{print $(NF-1)"/"$NF}')
     grep -E ":${FAMILY}:" ${install_menu} | cut -d':' -f1-8 >temp.txt && mv -f temp.txt ${install_menu}
 
+    # Keep upstream rootfs/first-boot behavior; apply N1 defaults before its reset snapshot.
+    if [[ "${N1_STABLE:-}" == "1" ]]; then
+        python3 "${current_path}/config/n1-stable/finalize.py" \
+            "${tag_rootfs}" "${tag_bootfs}" "${ROOTFS_UUID}" "${N1_STAGE}" ||
+            error_msg 'N1 final image audit failed'
+    fi
+
     # Create initial /etc snapshot
     mkdir -p .snapshots
     btrfs subvolume snapshot -r etc .snapshots/etc-000 >/dev/null 2>&1

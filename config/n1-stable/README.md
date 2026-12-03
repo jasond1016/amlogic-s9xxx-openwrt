@@ -1,10 +1,96 @@
-# N1 stable slim image
+# N1 stable upstream-compatible image
 
 Preparation branch based on ophub/amlogic-s9xxx-openwrt commit
 `30551662cadb27d89c92e4f470337fff5d7d30ab`. This is not official OpenWrt
 N1 hardware support. The userspace is supported OpenWrt 25.12.6; the N1 kernel
 is fixed at ophub 6.12.120, accepting the current official same-version rebuild.
-No new image has been boot-tested.
+No new image has been built or boot-tested in this local implementation phase.
+
+## Native upgrade profile (2026-12-03)
+
+The current profile supersedes the historical slim profile below: retain native
+ophub rootfs setup, first-boot P3/P4 expansion, full matching module tree, APK,
+the complete pinned 晶晨宝盒 and its Chinese translation. Keep LuCI/SSH, WoL,
+OpenClash/mihomo, Tailscale and DNS. Explicitly exclude Docker/container apps,
+DDNS, FRP, UPnP, ttyd, CoreMark and unused wireless/cellular/dial-up frontends.
+The signed solver checks exclusions again after resolving dependencies.
+
+This route requires the already accepted initial reflash/migration from the old
+two-partition slim installation. It does not retrofit that disk in place.
+There is no new N1-only updater, rollback layer or snapshot retention system.
+Upstream's own dual-root/initial etc snapshot behavior is retained, not presented
+as a crash-safe A/B design. See [UPGRADE.md](UPGRADE.md) for native USB upgrade,
+configuration retention and safety boundaries.
+
+The native firmware selector defaults to this fork and the dedicated tag keyword
+`n1-stable-25.12.6-`, never the generic ophub release series. This workflow uploads
+artifacts only; it does **not** publish GitHub Releases. Until separately reviewed
+N1 images are published to that series, online selection should find no matching
+image; no generic fallback is added. The complete original UI still allows an
+administrator to change repository/tag or upload another image. This is a safe
+default, **not** mandatory image authentication or a restricted updater.
+
+Keep the native backup checkbox enabled. A selective `amlogic_backup_list.conf`
+preserves network/SSH configuration and host keys, root password, OpenClash UCI,
+subscriptions/custom/provider data, Tailscale UCI/state and custom firewall/cron
+files. It excludes the old APK database, program/core binaries, fstab and a broad
+old `/etc` or `/etc/config` restore. The list is a file copy contract, not semantic
+configuration migration. Native service-state restoration and nonstandard state
+paths still need acceptance testing; this is not a zero-touch upgrade guarantee.
+
+**Do not use blanket `apk upgrade` or install official kernel/kmod packages.**
+The retained APK database describes the official pre-swap 6.12.112 kernel, not
+the running ophub 6.12.120 ABI. Full modules come from the same authenticated
+ophub archive, with independent N1 requirements still checked. Kernel-only update,
+eMMC installation and toolbox self-update remain original upstream capabilities,
+not validated N1 operations: do not use them as part of the whole-image path.
+Self-update's upstream `--allow-untrusted --force-overwrite` can also discard the
+local no-Docker patch; only initial SDK packaging uses the strict signed path.
+
+Local validation: 33 regressions passed with the real host APK; current official
+acquisition resolved and authenticated 281 packages (275 official, 3 bundled,
+3 locally built). Final-source offline replay/strict no-script installation and
+the full finalizer passed with 2,907 matching modules, unchanged native tools/APK
+and boot payloads, and preserved current-build userspace provenance. A synthetic
+selective tar restore retained 11 identity/config/rule files without overwriting
+5 new-system files. Installed LuCI JS/menu/ACL received syntax/static checks only;
+no live page/RPC, target scripts, complete image, disk, boot or N1 upgrade was tested.
+Detailed evidence and the remaining acceptance order are in [UPGRADE.md](UPGRADE.md).
+
+## Current official userspace policy
+
+The user's manual **Run workflow** accepts the current official package versions,
+same-version rebuilds and dependency/script changes required by that build. No
+per-build historical APK SHA/version/metadata approval is needed. The boundary is
+OpenWrt 25.12.6, armsr/armv8, aarch64_generic and the five explicit official feeds
+in `userspace.py`; no cross-release upgrade, arbitrary mirror or extra feed is
+selected. ImageBuilder/SDK, OpenClash 0.48.002 source/patch, mihomo v1.19.34,
+source-feed archives, toolbox source and bootloader inputs stay pinned. The three
+ImageBuilder bundled packages and locally signed OpenClash/toolbox/translation
+are not replaced by official feeds.
+
+`build.py` uses the same `userspace.py` acquisition/signature/payload/solver path
+as local checking. It derives the world from the pinned ImageBuilder's own
+`BUILD_PACKAGES` with the existing N1 selection/exclusions. Each current index is
+verified using the archive-authenticated OpenWrt key, each selected APK's indexed
+metadata and every regular payload hash/length are checked, and all five indexes
+are downloaded again after acquisition. Any movement fails rather than mixing
+input sets or retrying with different versions. Required-package absence,
+dependency conflicts, untrusted sources, ambiguous inputs and integrity failures
+still stop the build. Official kmods may follow this solver but are replaced by
+the independently checked full 6.12.120 ophub module tree; N1 checks remain.
+
+Installation/packaging then uses only the verified local repositories in the
+existing no-external-network namespace, with signatures enabled. Frozen inputs
+and exact installed names/versions are rechecked before image assembly. Per-build
+`official-userspace.json`, `official-apks.lock.json` and `official-indexes.lock.json`
+record actual selection, sources/digests and differences from repository baselines.
+Committed locks/indexes are not rewritten. Those baselines are optional maintenance,
+not current-build acceptance gates. Different days can produce different userspace
+bytes from the same checkout; this is traceable, not bit-for-bit reproducible.
+Manual workflow acceptance does not authorize an agent to dispatch/re-run Actions,
+commit/push or operate N1. Signatures/host checks do not establish ARM runtime or
+boot/network compatibility.
 
 ## Fixed-version current official kernel policy
 
@@ -41,9 +127,9 @@ The old kernel hashes in `inputs.lock.json` and `modules.lock.json` remain audit
 baselines; module names, paths and dependencies remain independent policy.
 Explicitly approved userspace-only offline validation still uses the strict
 hash-pinned historical kernel and labels its manifest as an offline baseline.
-It neither refreshes the production kernel nor relaxes userspace approval gates.
+It neither refreshes the production kernel nor changes current-build authorization.
 
-Local validation checked official asset `822034254`, 117608115 bytes, SHA-256
+Historical slim-profile validation checked official asset `822034254`, 117608115 bytes, SHA-256
 `b82aedcbc70854809db627139404578db6b264b0504b524fc224aaaa87bb444b`.
 It differs from the historical archive while this rebuild's 35 retained module
 hashes remain unchanged. Real strict offline installation of 167 packages and
@@ -131,14 +217,15 @@ commit/push and manual CI remain separately authorized.
   mihomo v1.19.34, Tailscale, firewall4/nftables and required kernel modules.
 - Resolve normal APK dependencies with signatures enabled, then use ophub's
   image-file partitioning/boot assembly. A three-line upstream hook selects
-  the N1 policy; it replaces moving dependency downloads and rootfs defaults.
+  the N1 policy; it replaces moving dependency downloads but retains original
+  rootfs/first-boot setup and applies N1 defaults before the native reset snapshot.
 - Select the `generic` profile's `rootfs`/`targz` entry from generated
   `profiles.json`, checking the target, release and payload hash. ImageBuilder
   produces both a global tarball and a device tarball; do not glob/pick the first.
-- Official packages are fetched by exact URL and SHA-256. Their original signed
-  indexes are also pinned and verified; APK installation authenticates package
+- Official packages are fetched from the current approved feeds and hashed per
+  build. Their original current signed indexes are verified and frozen; installation authenticates package
   contents against those indexes, including payloads without individual signatures.
-  The SDK builds OpenClash from pinned source, signing
+  The SDK builds OpenClash, the original toolbox and its Chinese translation from pinned source, signing
   directly in `apk mkpkg`; `NO_DEPS=1` skips recursive *compilation*, not
   dependency checking. No runtime installation uses `allow-untrusted`.
 - Apply the tracked `openclash-offline-init.patch` before the SDK build. During
@@ -150,17 +237,14 @@ commit/push and manual CI remain separately authorized.
   by its archive's signed release manifest. Its normal index-generation-only
   `mkndx --allow-untrusted` exception is retained; the generated index is signed
   and verified. Global `CONFIG_SIGNATURE_CHECK=y` is required.
-- No custom kernel capability repository. After the kernel swap, remove APK,
-  LuCI package management and generic sysupgrade, rather than leave misleading
-  official kernel registration. Preserve the original **pre-kernel-swap** package
-  database as a build record, and separately record final kernel/module hashes.
-  Updates require a reviewed whole-image rebuild; never install official kmods.
-- Only the N1 DTB and the audited 35-module closure in the rootfs are retained.
-  The upstream initrd retains its separate module set. Wired Ethernet,
-  storage, Btrfs and the N1 watchdog are built into this pinned kernel. This
-  removes loadable Wi-Fi/GPU/NFS/CIFS and other-board drivers, not features
-  compiled into the prebuilt kernel. Removing kernel builtins requires a kernel
-  rebuild and is outside this ImageBuilder route.
+- No custom kernel capability repository or fabricated APK provides. Retain APK
+  and LuCI package management with the explicit kernel ABI limitation above.
+  Preserve the original **pre-kernel-swap** package database as a build record,
+  and separately record final kernel/module hashes.
+- Retain the full matching ophub rootfs module tree and native DTB handling.
+  The independent 35-module N1/proxy requirement is a minimum assertion, not a
+  pruning list. Verify all retained module bytes, ELF metadata and vermagic;
+  depmod rejects unknown symbols. The initrd keeps its own matching module set.
 - Remove only the four reviewed dangling `modules-boot.d` links for crypto hash,
   CRC32C, Btrfs and VFAT after checking their pinned kernel configuration is `y`.
   Preserve other boot entries and the verified netfilter module autoload list.
@@ -182,9 +266,11 @@ commit/push and manual CI remain separately authorized.
   Explicitly disable DHCPv4, DHCPv6 and RA on LAN/WAN; odhcpd remains disabled.
   Keep automatic direct upstream DNS as the factory baseline, not a running
   OpenClash takeover snapshot. Details and the reboot limitation are below.
-- Do not inject Docker, NFS/Samba, ttyd, luci-app-amlogic, automatic P3/P4 resize,
-  eMMC installation/update/backup tools, or upstream custom startup scripts.
-  OpenClash and Tailscale stay installed but disabled until configured.
+- Keep native toolbox/update/backup/partition/startup tools. Do not add Docker,
+  NFS/Samba, ttyd or other sharing/download/VPN servers. The only toolbox patch
+  guards Docker configuration/autostart when dockerd is absent; it does not
+  redesign or restrict the native updater. OpenClash and Tailscale are initially
+  installed but disabled until configured.
 - No automatic persistent boot-environment mutation: omit `aml_autoscript` and
   recovery `u-boot.usb/sd`. The N1 must already have an appropriate USB boot setup;
   any required boot-environment changes need separate review and authorization.
@@ -201,7 +287,7 @@ first-boot policy, not a preconfigured transparent proxy deployment.
 
 The exact management network, OpenClash rules, DNS/TPROXY routing and Tailscale
 route interaction still need configuration and real N1 acceptance testing.
-Timezone: Asia/Tokyo. NTP remains enabled; proxy/VPN services do not autostart.
+Timezone: Asia/Shanghai (UTC+8). NTP remains enabled; proxy/VPN services do not autostart.
 
 ## Factory DNS policy and reboot limitation
 
@@ -230,7 +316,8 @@ remain disabled at boot, and no personal subscription, VPN state or key is copie
 and `noresolv=1` during use. If native restoration has not completed before a
 reboot, dnsmasq can restart pointing at an absent core, because OpenClash does
 not autostart. This change deliberately includes **no rc.local cleanup or
-automatic recovery**; rc.local remains the existing no-op. Restore direct DNS
+automatic recovery**; native rc.local handles first-boot/partition setup, not
+OpenClash DNS cleanup. Restore direct DNS
 with the native mechanism before rebooting, or separately review a recovery
 policy. The clean factory baseline does not guarantee recovery from residual
 runtime configuration.
@@ -247,23 +334,23 @@ source-only update.
 
 ## Inputs, reuse and reproducibility
 
-`inputs.lock.json` fixes userspace release/source assets and the historical kernel
+`inputs.lock.json` fixes ImageBuilder/SDK/release/source assets and the historical kernel
 baseline; production uses the fixed-version current-official policy above.
 `boot-inputs.lock.json`
 fixes each actually used Armbian/U-Boot file by commit and content hash; no moving
 firmware or luci-app-amlogic repositories are fetched. `official-apks.lock.json`
-is a bounded set of package inputs, not the final installed list;
-`official-indexes.lock.json` pins the original signed metadata used to install them.
+is a historical package audit baseline, not a production input whitelist or the final installed list;
+`official-indexes.lock.json` records baseline signed metadata and approved feed locations.
 `modules.lock.json` records reviewed module paths/dependencies and baseline hashes;
 actual production module hashes come from the per-build manifest.
-Missing/deleted assets or integrity failures stop the build; no latest-version fallback.
+Missing pinned assets or current required packages and integrity failures stop the build; no fallback.
 The five reviewed signed indexes are vendored under `indexes/` (about 1.4 MB).
 A versioned release directory is not a frozen package snapshot: the authorized
 2026-12-01 refresh updates package locks and corresponding signed indexes together.
-All APKs now use exact official URLs; the superseded `payloads/` snapshots are
-removed. No silent version update or unsigned replacement is permitted. Use a
-fresh cache after an index-lock update: stale same-path indexes fail verification
-rather than being silently replaced. `--verify-only` checks source/boot inputs
+All APKs use exact official URLs; the superseded `payloads/` snapshots are
+removed. Current selection is explicitly accepted by manual workflow, not an
+unsigned replacement or fallback. Current indexes/APKs use fresh isolated work
+files, not historical version-named cache entries. `--verify-only` checks source/boot inputs
 and the release manifest plus current kernel compatibility, not the official APK
 dependency closure.
 
@@ -286,8 +373,13 @@ its private half is never included in firmware or uploaded artifacts.
 
 ## Userspace check and approved refresh
 
-`userspace.py` is a Linux/WSL review tool, separate from `build.py`. Its default
-mode checks current official inputs without modifying repository locks or indexes.
+`userspace.py` is the shared Linux/WSL acquisition/verification tool used by
+`build.py`. Add `--current` to the command below to exercise current build-input
+selection: no old APK cache or version/metadata approval flags are needed. It
+records baseline version/hash/closure differences and the current metadata, without
+claiming a complete old/new script comparison. It rereads indexes to reject races.
+Its default comparison mode prepares a separately approved repository baseline
+refresh, not a mandatory pre-build gate. Neither mode modifies repository locks/indexes.
 Use it for application additions, userspace updates and package mismatches, not
 mechanically for configuration/documentation edits or as part of a kernel update.
 The repository skill at `.agents/skills/checking-n1-userspace/SKILL.md` describes
@@ -304,7 +396,7 @@ not been evaluated; no model-evaluation threads were created.
 Prerequisites are Python 3.11+, curl, tar, host depmod, and an existing extracted
 hash-locked ImageBuilder with its host apk/zstd. Supply an existing input cache
 containing the pinned ImageBuilder archive, and a signed local repository with
-exactly its three bundled inputs plus the previously built OpenClash APK and its
+exactly its three bundled inputs plus the built OpenClash, toolbox and Chinese APKs and their
 **public** signing key. No private key is needed. The ImageBuilder archive hash
 authenticates the host apk and official public key before use. Missing artifacts
 are a prerequisite to resolve, not permission to build a new image or request secrets.
@@ -312,7 +404,7 @@ are a prerequisite to resolve, not permission to build a new image or request se
 Supply an audited pre-kernel-swap `etc/apk/world` from the existing build tree.
 The tool preserves its base constraints and applies additions/exclusions from
 `packages.txt`; review this world when adding or removing an application. Do not
-use the post-finalizer filesystem, where APK/world is deliberately removed.
+substitute a post-swap kernel registration for a verified official base world.
 
 From the repository root, using paths to those existing inputs:
 
@@ -330,7 +422,7 @@ The work directory must be new and under repository `.amp/in/`; the tool chooses
 a fresh directory there when `--work` is omitted. Keep `/.amp/in/` in the local
 Git exclude file. It holds temporary downloads, a candidate profile, public keys,
 old/new metadata and `review.md`/`review.json`, not a permanent snapshot store.
-Only check mode contacts official URLs. `--feed-dir /path/to/replay` instead reads
+Current selection and default comparison contact official URLs. `--feed-dir /path/to/replay` instead reads
 `indexes/0..4/packages.adb` there and exact content-addressed APKs from `--cache`;
 this explicitly labelled offline replay is not a current-upstream availability check.
 
@@ -340,14 +432,14 @@ and dependency solving with apk's real solver and local-first repository order.
 The report classifies unchanged, same-version content changes, version changes,
 added/removed closure members, missing packages and verification failures. It
 includes old/new dependencies, provides, install-if, scripts and triggers. An
-unavailable hash-matching old APK blocks script comparison and refresh; it never
+unavailable hash-matching old APK blocks default-mode script comparison and baseline refresh, not current builds; it never
 silently downloads a replacement as if it were the old package. Changed kmods
 require a separate kernel review rather than being accepted in userspace refresh.
 Dependency/index failures produce `failure.json` and a nonzero exit; per-package
 failures appear as blockers in the review. A successful check is not approval:
-review changed payload/source behavior and metadata before accepting a candidate.
+review changed payload/source behavior and metadata before accepting a baseline refresh.
 
-After the user explicitly approves that candidate and any version/metadata
+Only for repository baseline maintenance, after the user explicitly approves the default comparison candidate and any version/metadata
 changes, use the printed SHA-256 of the exact `review.json`:
 
 ```sh
@@ -360,6 +452,7 @@ add `--accept-metadata-changes` only when they accepted dependency/closure or
 script/trigger changes. These flags record a human decision, not proof of one.
 The source fingerprint and every reviewed candidate file must still match.
 No redownload, implicit approval, signature bypass or fallback occurs on refresh.
+`--current` reports cannot authorize this baseline operation.
 
 Before replacing the two locks and corresponding original signed indexes,
 refresh performs strict offline installation without target scripts, checks
@@ -377,19 +470,21 @@ inspect Git state before resuming an interrupted refresh. Disposable validation
 trees are removed; keep review evidence until reviewed, then delete unused work.
 
 This is not ARM execution, target install-script, full image, boot or traffic
-acceptance. Existing `build.py` errors and strict build checks remain unchanged.
+acceptance. Current builds no longer enforce historical APK SHA/version gates;
+signature, solver, frozen-input and independent N1 checks still fail closed.
 Neither mode commits/pushes, starts workflows or accesses N1. Run local regressions
 with `python3 -B -m unittest discover -s config/n1-stable -p 'test_*.py' -v`.
 Set `N1_TEST_APK=/path/to/pinned-imagebuilder/staging_dir/host/bin/apk` to include
-the real-host solver regression; without it that one test is explicitly skipped.
+the real-host solver and signed current-input integration regressions; without it they are explicitly skipped.
 The solver first requires `add --simulate` to accept the entire world, because
 `query --recursive` alone can silently omit unknown constraints and exit zero.
 
 ## GitHub approval gates
 
 The user created the public fork `jasond1016/amlogic-s9xxx-openwrt`, approved
-whole-image updates and merged the preparation into `main`. The first manual
-build failed; the fixes are authorized for commit and push to `main`.
+whole-image updates and merged the preparation into `main`. Earlier commit/push
+approvals covered their delivered changes, not future edits. Obtain current
+authorization before committing/pushing new work.
 The user alone will trigger the next manual build; do not dispatch or re-run it.
 Use SSH Git remotes: `git@github.com:jasond1016/amlogic-s9xxx-openwrt.git`
 for origin and `git@github.com:ophub/amlogic-s9xxx-openwrt.git` for upstream.
@@ -417,7 +512,7 @@ USB's previous full-capacity PASS remains valid; random test data is expected an
 does not call for another disk test or recovery. No media/N1 operations are part
 of this preparation.
 
-## Actual change list and validation boundary
+## Historical slim-profile change list and validation boundary
 
 | Path | Change |
 | --- | --- |

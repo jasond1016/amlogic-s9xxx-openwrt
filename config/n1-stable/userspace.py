@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check N1 official APK inputs; refresh only an explicitly approved review."""
+"""Authenticate current N1 official APK inputs; separately review baseline refreshes."""
 import argparse
 import base64
 from collections import Counter
@@ -23,6 +23,36 @@ import kernel
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+
+# Feed locations are policy, not something a signed index may redirect/expand.
+OFFICIAL_FEEDS = (
+    'targets/armsr/armv8/packages',
+    'packages/aarch64_generic/base',
+    'targets/armsr/armv8/kmods/6.12.112-1-67e205f26d0458c4d12f1fd315216398',
+    'packages/aarch64_generic/luci',
+    'packages/aarch64_generic/packages',
+)
+
+
+def check_feeds(indexes):
+    expected = [f'https://downloads.openwrt.org/releases/{build.LOCK["openwrt"]}/{p}/packages.adb'
+                for p in OFFICIAL_FEEDS]
+    if ([p['url'] for p in indexes] != expected
+            or [p['file'] for p in indexes] != [f'indexes/{i}/packages.adb' for i in range(5)]):
+        raise RuntimeError('Official feeds differ from the approved release/target/architecture policy')
+
+
+def confirm_indexes(indexes, profile, feed_dir):
+    """Reject feed movement while acquiring the selected closure; never retry/mix sets."""
+    with tempfile.TemporaryDirectory(dir=profile) as temporary:
+        for i, item in enumerate(indexes):
+            path = Path(temporary) / str(i)
+            if feed_dir:
+                shutil.copy2(feed_dir / item['file'], path)
+            else:
+                download(item['url'], path)
+            if sha(path) != item['sha256']:
+                raise RuntimeError('Official index changed during acquisition: ' + item['url'])
 
 
 def sha(path):
@@ -49,6 +79,7 @@ def command(*args):
 def download(url, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     command('curl', '--fail', '--location', '--proto', '=https', '--tlsv1.2',
+            '--connect-timeout', '20', '--max-time', '180',
             '--retry', '2', '--output', path, url)
 
 
@@ -127,9 +158,9 @@ def metadata_changes(old, new):
 def fingerprint():
     # Include the code and policy inputs that validation uses, not just the locks.
     paths = [*HERE.glob('*.py'), *HERE.glob('*.lock.json'), HERE / 'packages.txt',
-             HERE / 'openclash-offline-init.patch', *HERE.glob('indexes/*/packages.adb')]
-    paths += [REPO / 'make-openwrt/openwrt-files/common-files' / p
-              for p in ('etc/fstab', 'etc/config/fstab')]
+             *HERE.glob('*.patch'), *HERE.glob('indexes/*/packages.adb')]
+    paths += [p for p in (REPO / 'make-openwrt/openwrt-files/common-files').rglob('*')
+              if p.is_file() and not p.is_symlink()]
     return {str(p.relative_to(REPO)): sha(p) for p in sorted(paths)}
 
 
@@ -187,7 +218,7 @@ def prepare_host(ib, cache, work):
     return apk, keys
 
 
-def audit(args, work):
+def audit(args, work, *, current=False):
     before = fingerprint()
     profile = work / 'profile'
     shutil.copytree(HERE, profile)
@@ -205,8 +236,11 @@ def audit(args, work):
     shutil.copy2(args.local_repo / 'packages.adb', local / 'packages.adb')
     command(apk, '--keys-dir', keys, 'verify', local / 'packages.adb')
     local_entries = load_dump(apk, local / 'packages.adb')['packages']
-    if {p['name'] for p in local_entries} != {'base-files', 'libc', 'kernel', 'luci-app-openclash'}:
-        raise RuntimeError('Expected exactly the three bundled inputs and local OpenClash')
+    local_names = {'base-files', 'libc', 'kernel', 'luci-app-openclash'}
+    if 'luci-app-amlogic' in world_selection(args.world):
+        local_names |= {'luci-app-amlogic', 'luci-i18n-amlogic-zh-cn'}
+    if {p['name'] for p in local_entries} != local_names:
+        raise RuntimeError('Expected bundled inputs and exactly the selected pinned local applications')
     for entry in local_entries:
         path = local / f"{entry['name']}-{entry['version']}.apk"
         shutil.copy2(args.local_repo / path.name, path)
@@ -214,6 +248,7 @@ def audit(args, work):
     repos.append(local / 'packages.adb')
     inventories.append((None, local_entries))
     old_indexes = load(HERE / 'official-indexes.lock.json')
+    check_feeds(old_indexes)
     baseline_entries = {}
     for item in old_indexes:
         original = HERE / item['file']
@@ -238,14 +273,25 @@ def audit(args, work):
     new_root(root)
     selected = solve(apk, root, keys, repositories, world)
     shutil.rmtree(root)
+    excluded = {p[1:] for p in (HERE / 'packages.txt').read_text().splitlines()
+                if p.startswith('-')}
+    unexpected = excluded & {p['name'] for p in selected}
+    if unexpected:
+        raise RuntimeError('Excluded applications returned through dependencies: ' + ', '.join(sorted(unexpected)))
     old = {p['name']: p for p in load(HERE / 'official-apks.lock.json')}
     selected_official = []
     for package in selected:
+        if package.get('arch') not in ('aarch64_generic', 'all', 'noarch'):
+            raise RuntimeError('Solver selected a package for another architecture: ' + package['name'])
         matches = [(index, e) for index, entries in inventories for e in entries
                    if (e['name'], e['version']) == (package['name'], package['version'])]
         if not matches:
             raise RuntimeError('Solver selected a package absent from authenticated indexes')
+        if len({e['hashes'] for _, e in matches}) != 1:
+            raise RuntimeError('Ambiguous same-version package across authenticated indexes: ' + package['name'])
         index, entry = matches[0]  # Same local-first repository order as build.py.
+        if package['name'] in local_names and index is not None:
+            raise RuntimeError('Official feed replaced a pinned local input: ' + package['name'])
         if index is not None:
             selected_official.append((index, entry))
     blockers = []
@@ -277,7 +323,7 @@ def audit(args, work):
         row = {'name': name, 'category': classify(previous, new),
                'old': previous, 'new': new, 'changes': {}}
         save(work / 'metadata' / (name + '-new.json'), metadata)
-        if previous:
+        if previous and not current:
             try:
                 baseline = dest if previous['sha256'] == new['sha256'] else build.fetch(previous, args.cache, offline=True)
                 old_meta = load_dump(apk, baseline)
@@ -287,7 +333,7 @@ def audit(args, work):
                 save(work / 'metadata' / (name + '-old.json'), old_meta)
             except (RuntimeError, OSError, KeyError) as error:
                 row['comparison_error'] = str(error)
-        if name.startswith('kmod-') and row['category'] != 'unchanged':
+        if not current and name.startswith('kmod-') and row['category'] != 'unchanged':
             row['kernel_review_required'] = True
         return new, row
 
@@ -300,32 +346,38 @@ def audit(args, work):
     selected_names = {p['name'] for _, p in selected_official}
     available_names = {p['name'] for _, entries in inventories for p in entries}
     for name in sorted(set(old) - selected_names):
-        rows.append({'name': name, 'category': 'removed' if name in available_names else 'missing',
+        rows.append({'name': name, 'category': 'removed' if current or name in available_names else 'missing',
                      'old': old[name], 'changes': {}})
     for row in rows:
         if row['category'] in ('missing', 'verification-failed') or row.get('comparison_error') or row.get('kernel_review_required'):
             blockers.append(row['name'] + ': ' + (row.get('error') or row.get('comparison_error') or 'separate kernel review required'))
     save(profile / 'official-apks.lock.json', packages)
     save(profile / 'official-indexes.lock.json', index_locks)
+    if current:
+        confirm_indexes(index_locks, profile, args.feed_dir)
     if fingerprint() != before:
         raise RuntimeError('Source changed during check; repeat with a fresh work directory')
     frozen = {str(p.relative_to(work)): sha(p) for p in sorted(work.rglob('*')) if p.is_file()}
-    report = {'schema': 1, 'mode': 'check', 'source': before, 'files': frozen,
+    report = {'schema': 1, 'mode': 'current-build-inputs' if current else 'check', 'source': before, 'files': frozen,
               'cache': str(args.cache), 'apk': str(apk), 'world': world,
+              'selected': {p['name']: p['version'] for p in selected},
+              'indexes': index_locks, 'official_inputs': packages,
+              'local_inputs': {p.name: sha(p) for p in sorted(local.iterdir())},
               'source_kind': 'offline-replay' if args.feed_dir else 'current-official-URLs',
               'packages': rows, 'summary': dict(Counter(row['category'] for row in rows)),
               'official_packages': len(packages), 'closure_packages': len(selected),
               'blockers': blockers, 'limitations': ['No target scripts or ARM execution',
-                  'Binary/source behavior requires human review of changed payloads',
+                  'Authentication does not establish target runtime compatibility',
                   'No complete image, boot or traffic validation']}
     save(work / 'review.json', report)
     lines = ['# N1 userspace review', '', 'Check only: repository locks/indexes were not modified.', '',
              f"Source: {report['source_kind']}; official packages: {len(packages)}; closure: {len(selected)}.", '',
              *[f'- {name}: {count}' for name, count in sorted(report['summary'].items())], '',
-             '## Changes requiring review', '']
+             '## Baseline differences' if current else '## Changes requiring review', '']
     for row in rows:
         if row['category'] != 'unchanged' or row['changes']:
-            lines.append(f"- {row['name']}: {row['category']}; metadata changes: {', '.join(row.get('changes', {})) or 'none'}")
+            changes = 'not compared in current selection' if current else ', '.join(row.get('changes', {})) or 'none'
+            lines.append(f"- {row['name']}: {row['category']}; metadata changes: {changes}")
     lines += ['', '## Blockers', '', *(('- ' + b) for b in blockers)]
     (work / 'review.md').write_text('\n'.join(lines) + '\n')
     return report
@@ -335,24 +387,42 @@ def load_dump(apk, path):
     return json.loads(command(apk, 'adbdump', '--format', 'json', path))
 
 
-def verify_review(work, approved, accept_versions, accept_metadata):
-    path = work / 'review.json'
-    if not approved or approved != sha(path):
-        raise RuntimeError('Refresh requires --approve-report with the explicitly user-approved review.json SHA-256')
-    report = load(path)
+def verify_candidate(work, report):
     if report['schema'] != 1 or report['source'] != fingerprint():
         raise RuntimeError('Reviewed source inputs changed; run check again')
     if report['blockers']:
-        raise RuntimeError('Review has blockers; no refresh: ' + '; '.join(report['blockers']))
-    if any(row['category'] == 'version-changed' for row in report['packages']) and not accept_versions:
-        raise RuntimeError('Version changes require separate explicit user acceptance: --accept-version-changes')
-    if any(row['category'] in ('added', 'removed') or row.get('changes') for row in report['packages']) and not accept_metadata:
-        raise RuntimeError('Dependency/closure/scripts changes require explicit user acceptance: --accept-metadata-changes')
+        raise RuntimeError('Review has blockers; no installation: ' + '; '.join(report['blockers']))
     for name, digest in report['files'].items():
         path = (work / name).resolve()
         if not path.is_relative_to(work) or sha(path) != digest:
             raise RuntimeError('Reviewed candidate changed: ' + name)
     return report
+
+
+def verify_review(work, approved, accept_versions, accept_metadata):
+    path = work / 'review.json'
+    if not approved or approved != sha(path):
+        raise RuntimeError('Refresh requires --approve-report with the explicitly user-approved review.json SHA-256')
+    report = load(path)
+    if report.get('mode', 'check') != 'check':
+        raise RuntimeError('Baseline refresh requires a separate comparison review, not build input selection')
+    verify_candidate(work, report)
+    if any(row['category'] == 'version-changed' for row in report['packages']) and not accept_versions:
+        raise RuntimeError('Version changes require separate explicit user acceptance: --accept-version-changes')
+    if any(row['category'] in ('added', 'removed') or row.get('changes') for row in report['packages']) and not accept_metadata:
+        raise RuntimeError('Dependency/closure/scripts changes require explicit user acceptance: --accept-metadata-changes')
+    return report
+
+
+def check_installed(root, report):
+    installed = {}
+    for record in (root / 'lib/apk/db/installed').read_text().split('\n\n'):
+        fields = dict(line.split(':', 1) for line in record.splitlines() if ':' in line)
+        if 'P' in fields:
+            installed[fields['P']] = fields['V']
+    if installed != report['selected']:
+        raise RuntimeError('Installed dependency closure/versions differ from authenticated selection')
+    return installed
 
 
 def validate(work, report):
@@ -375,12 +445,7 @@ def validate(work, report):
         log = command(*apk_base(apk, root, keys, repositories), 'add', '--initdb',
                       '--usermode', '--no-scripts', *report['world'])
         (work / 'strict-install.log').write_text(log)
-        database = (root / 'lib/apk/db/installed').read_text()
-        installed = {}
-        for record in database.split('\n\n'):
-            fields = dict(line.split(':', 1) for line in record.splitlines() if ':' in line)
-            if 'P' in fields:
-                installed[fields['P']] = fields['V']
+        installed = check_installed(root, report)
         for entry in load(profile / 'official-apks.lock.json'):
             if installed.get(entry['name']) != entry['version']:
                 raise RuntimeError('Installed version differs from candidate: ' + entry['name'])
@@ -388,7 +453,6 @@ def validate(work, report):
             raise RuntimeError('Installed dependency closure differs from review')
         kernel_item = next(a for a in build.LOCK['assets'] if a['file'] == build.LOCK['kernel_release'].removesuffix('-ophub') + '.tar.gz')
         release = build.LOCK['kernel_release']
-        locked = load(profile / 'modules.lock.json')
         shutil.rmtree(root / 'lib/modules')
         # Userspace refresh remains offline and explicitly reviewed. Its audited
         # baseline is NOT presented as the current official kernel build policy.
@@ -400,8 +464,13 @@ def validate(work, report):
         save(stage / 'provenance/kernel-build.json', kernel_record)
         boot_item = next(p for p in load(HERE / 'boot-inputs.lock.json') if p['file'] == 'bootfs/uEnv.txt')
         shutil.copy2(build.fetch(boot_item, cache, offline=True), boot / 'uEnv.txt')
-        for name in ('etc/fstab', 'etc/config/fstab'):
-            shutil.copy2(REPO / 'make-openwrt/openwrt-files/common-files' / name, root / name)
+        build.stage_common(stage)
+        shutil.copytree(stage / 'common', root, dirs_exist_ok=True, symlinks=True)
+        # Model only remake's file setup. Never run its mount/partition/target code.
+        (root / 'root/.todo_rootfs_resize').write_text('yes\n')
+        (root / 'etc/rc.local').write_text('bash /etc/custom_service/start_service.sh &\nexit 0\n')
+        (root / 'etc/flippy-openwrt-release').write_text("PLATFORM='amlogic'\nBOARD='s905d'\nMODEL_ID='101'\n")
+        (root / 'etc/apk/repositories.d').mkdir(parents=True, exist_ok=True)
         links = root / 'etc/rc.d'
         links.mkdir(exist_ok=True)
         for service, priority in [('sysntpd', '19'), ('dropbear', '50'), ('openclash', '99'), ('tailscale', '80'), ('odhcpd', '35')]:
@@ -422,8 +491,8 @@ def validate(work, report):
         record = load(root / 'usr/share/n1-build/final-image.json')
         if record['payload_sha256'] != boot_hashes:
             raise RuntimeError('Finalizer changed locked boot payloads')
-        if len(list((root / 'lib/modules' / release).rglob('*.ko'))) != len(locked):
-            raise RuntimeError('Final module closure differs from kernel lock')
+        if len(list((root / 'lib/modules' / release).rglob('*.ko'))) != len(kernel_record['full_modules']):
+            raise RuntimeError('Final module tree differs from authenticated archive')
         save(work / 'validation.json', {'installed_packages': len(installed), 'finalizer': record,
               'limitations': 'Representative boot/service links; no target scripts/ARM execution, full image or N1 test'})
     command(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', HERE, '-p', 'test_*.py')
@@ -453,6 +522,8 @@ def apply_refresh(work, source):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--refresh', type=Path, help='review work directory; requires explicit user approval')
+    parser.add_argument('--current', action='store_true',
+                        help='select current authenticated build inputs without historical payload approval; no lock writes')
     parser.add_argument('--approve-report', help='SHA-256 of the exact user-approved review.json')
     parser.add_argument('--accept-version-changes', action='store_true')
     parser.add_argument('--accept-metadata-changes', action='store_true')
@@ -465,6 +536,8 @@ def main(argv=None):
     parser.add_argument('--feed-dir', type=Path, help='explicit offline replay: indexes/0..4 and exact APKs in --cache')
     args = parser.parse_args(argv)
     if args.refresh:
+        if args.current:
+            parser.error('--current cannot refresh repository baselines')
         work = args.refresh.resolve()
         report = verify_review(work, args.approve_report, args.accept_version_changes, args.accept_metadata_changes)
         validate(work, report)
@@ -487,14 +560,15 @@ def main(argv=None):
     if args.work:
         work.mkdir(exist_ok=False, parents=True)
     try:
-        report = audit(args, work)
+        report = audit(args, work, current=True) if args.current else audit(args, work)
     except Exception as error:
         save(work / 'failure.json', {'mode': 'check', 'error': str(error), 'locks_modified': False})
         raise
     print('CHECK ONLY:', json.dumps(report['summary'], sort_keys=True))
     print('Review:', work / 'review.md')
     print('Review JSON SHA-256:', sha(work / 'review.json'))
-    print('No repository locks changed. Review payload differences before asking to refresh.')
+    print('No repository locks changed. ' + ('Current build inputs selected; not a baseline refresh approval.'
+          if args.current else 'Review payload differences before asking to refresh.'))
     return 1 if report['blockers'] else 0
 
 

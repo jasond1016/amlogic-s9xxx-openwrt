@@ -1,8 +1,10 @@
+import argparse
 import contextlib
 import hashlib
 import io
 import os
 from pathlib import Path
+import shutil
 import struct
 import tempfile
 import unittest
@@ -194,6 +196,182 @@ class AuthenticatedPayloadTest(unittest.TestCase):
             path.write_bytes(raw[:8] + block(0, b'signed metadata'))
             with self.assertRaisesRegex(RuntimeError, 'Missing ADB'):
                 tool.verify_payload(path, metadata, digest)
+
+
+@unittest.skipUnless(os.environ.get('N1_TEST_APK'), 'set N1_TEST_APK for signed current-input integration tests')
+class CurrentInputsTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.profile = self.root / 'config/n1-stable'
+        self.profile.mkdir(parents=True)
+        (self.profile / 'packages.txt').write_text('tailscale\nluci-base\nluci-app-openclash\n')
+        (self.profile / 'openclash-offline-init.patch').write_text('fixture')
+        for name in ('etc/fstab', 'etc/config/fstab'):
+            path = self.root / 'make-openwrt/openwrt-files/common-files' / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture')
+        self.apk = Path(os.environ['N1_TEST_APK'])
+        self.keys = self.root / 'trusted'
+        self.keys.mkdir()
+        self.private = self.root / 'generated-test-key.pem'
+        tool.command('openssl', 'ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', self.private)
+        self.public = self.keys / 'fixture.pem'
+        self.public.write_text(tool.command('openssl', 'ec', '-in', self.private, '-pubout'))
+        self.local = self.root / 'local'
+        self.local.mkdir()
+        for name in ('base-files', 'libc', 'kernel', 'luci-app-openclash'):
+            self.package(self.local, name, '1', name)
+        self.index(self.local)
+        self.feed = self.root / 'feed'
+        self.feed.mkdir()
+        self.package(self.feed, 'tailscale', '1.104.1-r1', 'old daemon')
+        self.package(self.feed, 'luci-base', '26.1', 'old UI')
+        self.index(self.feed)
+        baseline = [{'name': name, 'version': version, 'sha256': tool.sha(self.feed / f'{name}-{version}.apk')}
+                    for name, version in [('tailscale', '1.104.1-r1'), ('luci-base', '26.1')]]
+        tool.save(self.profile / 'official-apks.lock.json', baseline)
+        self.indexes = []
+        for i, suffix in enumerate(tool.OFFICIAL_FEEDS):
+            path = self.profile / f'indexes/{i}/packages.adb'
+            path.parent.mkdir(parents=True)
+            shutil.copy2(self.feed / 'packages.adb', path)
+            self.indexes.append({'file': f'indexes/{i}/packages.adb',
+                'url': f'https://downloads.openwrt.org/releases/{tool.build.LOCK["openwrt"]}/{suffix}/packages.adb',
+                'sha256': tool.sha(path)})
+        tool.save(self.profile / 'official-indexes.lock.json', self.indexes)
+        (self.feed / 'tailscale-1.104.1-r1.apk').unlink()
+        self.package(self.feed, 'tailscale', '1.104.6-r1', 'new daemon', 'helper=2')
+        self.package(self.feed, 'helper', '2', 'new dependency')
+        self.package(self.feed, 'luci-base', '26.1', 'rebuilt UI')
+        self.index(self.feed)
+        self.world = self.root / 'world'
+        self.world.write_text('base-files=1\nlibc=1\nkernel=1\n')
+        self.args = argparse.Namespace(imagebuilder=self.root, cache=self.root / 'empty-cache',
+            local_repo=self.local, local_public_key=self.public, world=self.world, feed_dir=None)
+        self.work = self.root / 'work'
+        self.work.mkdir()
+        for attribute, value in [('HERE', self.profile), ('REPO', self.root)]:
+            patcher = patch.object(tool, attribute, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def package(self, directory, name, version, payload, depends=None):
+        files = self.root / 'files' / name
+        files.mkdir(parents=True, exist_ok=True)
+        (files / name).write_text(payload)
+        args = [self.apk, 'mkpkg', '--sign-key', self.private, '--files', files,
+                '--info', 'name:' + name, '--info', 'version:' + version,
+                '--info', 'arch:aarch64_generic', '--output', directory / f'{name}-{version}.apk']
+        if depends:
+            args += ['--info', 'depends:' + depends]
+        tool.command(*args)
+
+    def index(self, directory):
+        tool.command(self.apk, '--keys-dir', self.keys, 'mkndx', '--sign-key', self.private,
+                     '--output', directory / 'packages.adb', *sorted(directory.glob('*.apk')))
+
+    def transport(self, url, path):
+        shutil.copy2(self.feed / url.rsplit('/', 1)[1], path)
+
+    def audit(self, transport=None):
+        def host(ib, cache, work):
+            keys = work / 'official-keys'
+            shutil.copytree(self.keys, keys)
+            return self.apk, keys
+        with patch.object(tool, 'prepare_host', side_effect=host), \
+                patch.object(tool, 'download', side_effect=transport or self.transport):
+            return tool.audit(self.args, self.work, current=True)
+
+    def test_current_inputs_accept_rebuild_upgrade_and_new_dependency_without_old_cache_or_lock_writes(self):
+        before = tool.fingerprint()
+        report = self.audit()
+        self.assertEqual(report['blockers'], [])
+        self.assertEqual(report['selected']['tailscale'], '1.104.6-r1')
+        self.assertEqual(report['selected']['helper'], '2')
+        self.assertEqual({p['name']: p['category'] for p in report['packages']},
+                         {'tailscale': 'version-changed', 'luci-base': 'same-version-content-changed', 'helper': 'added'})
+        tool.verify_candidate(self.work, report)
+        root = self.work / 'installed'
+        tool.new_root(root)
+        tool.command(*tool.apk_base(self.apk, root, self.work / 'keys', self.work / 'repositories'),
+                     'add', '--initdb', '--usermode', '--no-scripts', *report['world'])
+        self.assertEqual(tool.check_installed(root, report)['tailscale'], '1.104.6-r1')
+        self.assertEqual((root / 'tailscale').read_text(), 'new daemon')
+        self.assertEqual((root / 'luci-base').read_text(), 'rebuilt UI')
+        self.assertEqual(tool.fingerprint(), before)
+        with self.assertRaisesRegex(RuntimeError, 'separate comparison review'):
+            tool.verify_review(self.work, tool.sha(self.work / 'review.json'), True, True)
+        candidate = self.work / 'profile/indexes/0/luci-base-26.1.apk'
+        candidate.write_bytes(b'replaced after selection')
+        with self.assertRaisesRegex(RuntimeError, 'candidate changed'):
+            tool.verify_candidate(self.work, report)
+
+    def test_current_inputs_reject_invalid_signature_and_unapproved_feed(self):
+        unknown_key = self.root / 'untrusted-test-key.pem'
+        tool.command('openssl', 'ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', unknown_key)
+        untrusted_index = self.root / 'untrusted.adb'
+        tool.command(self.apk, '--keys-dir', self.keys, 'mkndx', '--sign-key', unknown_key,
+                     '--output', untrusted_index, *sorted(self.feed.glob('*.apk')))
+        def corrupt(url, path):
+            self.transport(url, path)
+            if path.name == 'packages.adb':
+                shutil.copy2(untrusted_index, path)
+        with self.assertRaisesRegex(RuntimeError, 'signature|UNTRUSTED'):
+            self.audit(corrupt)
+        self.indexes[0]['url'] = 'https://unapproved.example/packages.adb'
+        tool.save(self.profile / 'official-indexes.lock.json', self.indexes)
+        with self.assertRaisesRegex(RuntimeError, 'approved release/target/architecture'):
+            tool.check_feeds(self.indexes)
+
+    def test_current_inputs_reject_mismatched_payload_and_index_replacement_race(self):
+        def wrong_package(url, path):
+            self.transport(url, path)
+            if url.endswith('/luci-base-26.1.apk'):
+                shutil.copy2(self.feed / 'helper-2.apk', path)
+        report = self.audit(wrong_package)
+        self.assertTrue(any('luci-base' in blocker for blocker in report['blockers']))
+        shutil.rmtree(self.work)
+        self.work.mkdir()
+        calls = 0
+        def racing(url, path):
+            nonlocal calls
+            self.transport(url, path)
+            if url.endswith('/packages.adb'):
+                calls += 1
+                if calls > 5:
+                    shutil.copy2(self.profile / 'indexes/0/packages.adb', path)
+        with self.assertRaisesRegex(RuntimeError, 'index changed during acquisition'):
+            self.audit(racing)
+
+    def test_current_inputs_reject_dependency_conflicts_and_missing_required_package(self):
+        self.package(self.feed, 'tailscale', '1.104.6-r1', 'conflict', 'helper=3')
+        self.index(self.feed)
+        with self.assertRaisesRegex(RuntimeError, 'helper'):
+            self.audit()
+        shutil.rmtree(self.work)
+        self.work.mkdir()
+        (self.profile / 'packages.txt').write_text('missing-required-package\n')
+        with self.assertRaisesRegex(RuntimeError, 'missing-required-package'):
+            self.audit()
+
+    def test_current_inputs_keep_pinned_toolbox_and_reject_excluded_transitive_apps(self):
+        for name in ('luci-app-amlogic', 'luci-i18n-amlogic-zh-cn'):
+            self.package(self.local, name, '1', name)
+        self.index(self.local)
+        with (self.profile / 'packages.txt').open('a') as stream:
+            stream.write('luci-app-amlogic\nluci-i18n-amlogic-zh-cn\n-dockerd\n')
+        report = self.audit()
+        self.assertEqual(report['selected']['luci-app-amlogic'], '1')
+        self.assertEqual(report['selected']['luci-i18n-amlogic-zh-cn'], '1')
+        shutil.rmtree(self.work)
+        self.work.mkdir()
+        self.package(self.feed, 'helper', '2', 'excluded dependency', 'dockerd=1')
+        self.package(self.feed, 'dockerd', '1', 'unwanted daemon')
+        self.index(self.feed)
+        with self.assertRaisesRegex(RuntimeError, 'Excluded applications.*dockerd'):
+            self.audit()
 
 
 if __name__ == '__main__':

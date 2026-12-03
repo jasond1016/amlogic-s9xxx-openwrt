@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pinned ImageBuilder/SDK preparation; packaging is restricted to GitHub CI."""
+"""Pinned SDK/source preparation and current official APKs; manual GitHub CI packaging."""
 import argparse
 import gzip
 import hashlib
@@ -89,6 +89,83 @@ def verify_release(cache, work, offline):
             raise RuntimeError('Signed release manifest disagrees with reviewed lock')
 
 
+def select_userspace(ib, cache, work, selection):
+    # Import here: userspace also reuses this module's pinned-input verification.
+    import userspace
+
+    work.mkdir()
+    fragment = work / 'world.mk'
+    fragment.write_text("_n1_world:\n\t@printf '%s\\n' $(BUILD_PACKAGES)\n")
+    world = work / 'world'
+    world.write_text(subprocess.check_output([
+        'make', '-s', '--no-print-directory', '-f', 'Makefile', '-f', str(fragment),
+        '_n1_world', 'USER_PROFILE=DEVICE_generic', 'USER_PACKAGES=' + selection], cwd=ib, text=True))
+    report = userspace.audit(argparse.Namespace(
+        imagebuilder=ib, cache=cache, local_repo=ib / 'packages',
+        local_public_key=ib / 'keys/local-public-key.pem', world=world, feed_dir=None), work, current=True)
+    userspace.verify_candidate(work, report)
+    # No remote repositories or historical APK fetches remain in ImageBuilder.
+    (ib / 'repositories').write_text((work / 'repositories').read_text())
+    return report
+
+
+def prepare_packages(ib, sdk, assets, work):
+    """Build the two pinned application packages only, never an image or target code."""
+    key = ib / 'keys/local-private-key.pem'
+    apk = ib / 'staging_dir/host/bin/apk'
+    sources = work / 'sources'
+    for feed in ('base', 'packages', 'luci'):
+        extract(assets[f'sdk-feed-{feed}.tar.gz'], sources / feed, True)
+    for name in ('openclash', 'amlogic'):
+        extract(assets[name + '-source.tar.gz'], sources / name, True)
+        package = 'luci-app-' + name
+        shutil.copytree(sources / name / package, sdk / 'package' / package)
+        patch = 'openclash-offline-init.patch' if name == 'openclash' else 'amlogic-no-docker.patch'
+        run('patch', '--batch', '--fuzz=0', '-p1', '-i', HERE / patch, cwd=sdk / 'package' / package)
+    po = sources / 'luci/modules/luci-base/src'
+    run('make', 'po2lmo', cwd=po)
+    shutil.copy2(po / 'po2lmo', sdk / 'staging_dir/host/bin/po2lmo')
+    (sdk / 'feeds').mkdir(exist_ok=True)
+    (sdk / 'feeds/luci').symlink_to(sources / 'luci', target_is_directory=True)
+    (sdk / 'feeds.conf').write_text('')
+    pack = sdk / 'include/package-pack.mk'
+    original = pack.read_text()
+    marker = '$(FAKEROOT) $(STAGING_DIR_HOST)/bin/apk mkpkg '
+    if original.count(marker) != 1:
+        raise RuntimeError('SDK signing hook drifted')
+    pack.write_text(original.replace(marker, marker + f'--sign-key "{key}" '))
+    (sdk / '.config').write_text('# CONFIG_ALL is not set\n# CONFIG_ALL_KMODS is not set\n'
+                               '# CONFIG_ALL_NONSHARED is not set\n'
+                               'CONFIG_PACKAGE_luci-app-amlogic=m\n'
+                               'CONFIG_PACKAGE_luci-app-openclash=m\nCONFIG_SIGNED_PACKAGES=y\n')
+    run('make', 'defconfig', cwd=sdk)
+    for name in ('openclash', 'amlogic'):
+        # SDK lacks source luci-base's language Kconfig; select this hidden
+        # translation explicitly for package-only compilation, not via defconfig.
+        language = ['CONFIG_PACKAGE_luci-i18n-amlogic-zh-cn=m'] if name == 'amlogic' else []
+        run('make', f'package/luci-app-{name}/compile', 'NO_DEPS=1', *language, 'V=s', '-j2', cwd=sdk)
+    built = [p for p in (sdk / 'bin/packages').rglob('*.apk')
+             if p.name.startswith(('luci-app-openclash-', 'luci-app-amlogic-', 'luci-i18n-amlogic-zh-cn-'))]
+    if len(built) != 3:
+        raise RuntimeError('Expected OpenClash, original toolbox and its Chinese translation')
+    for path in built:
+        run(apk, '--keys-dir', ib / 'keys', 'verify', path)
+        shutil.copy2(path, ib / 'packages' / path.name)
+    if 'CONFIG_SIGNATURE_CHECK=y' not in (ib / '.config').read_text():
+        raise RuntimeError('ImageBuilder signature checking must remain enabled')
+    # Official mkndx-only exception, never an installation option.
+    run(apk, '--keys-dir', ib / 'keys', 'mkndx', '--allow-untrusted', '--sign-key', key,
+        '--output', ib / 'packages/packages.adb', *sorted((ib / 'packages').glob('*.apk')))
+    run(apk, '--keys-dir', ib / 'keys', 'verify', ib / 'packages/packages.adb')
+    return {p.name: digest(p) for p in built}
+
+
+def stage_common(stage):
+    # Keep upstream first-boot/partition/backup helpers. The APK owns toolbox defaults.
+    shutil.copytree(REPO / 'make-openwrt/openwrt-files/common-files', stage / 'common', dirs_exist_ok=True)
+    (stage / 'common/etc/config/amlogic').unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, default=REPO / '.amp/in/cache')
@@ -97,8 +174,9 @@ def main():
     parser.add_argument('--offline', action='store_true')
     args = parser.parse_args()
     if not args.verify_only and (os.environ.get('GITHUB_ACTIONS') != 'true'
-                                or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted'):
-        raise RuntimeError('Full build/loop-image packaging is permitted only on a GitHub-hosted runner')
+                                or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted'
+                                or os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'):
+        raise RuntimeError('Full build/loop-image packaging requires manual workflow_dispatch on a GitHub-hosted runner')
     cache, work = args.cache.resolve(), args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
@@ -115,7 +193,7 @@ def main():
         fetch(item, cache, args.offline)
     verify_release(cache, work, args.offline)
     if args.verify_only:
-        print('PASS: pinned userspace/boot inputs, signed release manifest and current fixed-version N1 kernel')
+        print('PASS: pinned source/boot inputs, signed release manifest and current fixed-version N1 kernel; APK closure not checked')
         return
     ib = work / 'imagebuilder'
     sdk = work / 'sdk'
@@ -127,54 +205,9 @@ def main():
     key = ib / 'keys/local-private-key.pem'
     key.chmod(0o600)
     apk = ib / 'staging_dir/host/bin/apk'
-    # Only OpenClash is rebuilt. NO_DEPS skips recursive compilation, not APK Depends.
-    sources = work / 'sources'
-    for feed in ('base', 'packages', 'luci'):
-        extract(assets[f'sdk-feed-{feed}.tar.gz'], sources / feed, True)
-    extract(assets['openclash-source.tar.gz'], sources / 'openclash', True)
-    shutil.copytree(sources / 'openclash/luci-app-openclash', sdk / 'package/luci-app-openclash')
-    run('patch', '--batch', '--fuzz=0', '-p1', '-i', HERE / 'openclash-offline-init.patch',
-        cwd=sdk / 'package/luci-app-openclash')
-    po = sources / 'luci/modules/luci-base/src'
-    run('make', 'po2lmo', cwd=po)
-    shutil.copy2(po / 'po2lmo', sdk / 'staging_dir/host/bin/po2lmo')
-    (sdk / 'feeds.conf').write_text('')
-    pack = sdk / 'include/package-pack.mk'
-    original = pack.read_text()
-    marker = '$(FAKEROOT) $(STAGING_DIR_HOST)/bin/apk mkpkg '
-    if original.count(marker) != 1:
-        raise RuntimeError('SDK signing hook drifted')
-    pack.write_text(original.replace(marker, marker + f'--sign-key "{key}" '))
-    (sdk / '.config').write_text('# CONFIG_ALL is not set\n# CONFIG_ALL_KMODS is not set\n'
-                               '# CONFIG_ALL_NONSHARED is not set\n'
-                               'CONFIG_PACKAGE_luci-app-openclash=m\nCONFIG_SIGNED_PACKAGES=y\n')
-    run('make', 'defconfig', cwd=sdk)
-    run('make', 'package/luci-app-openclash/compile', 'NO_DEPS=1', 'V=s', '-j2', cwd=sdk)
-    built = sdk / 'bin/packages/aarch64_generic/base/luci-app-openclash-0.48.002.apk'
-    run(apk, '--keys-dir', ib / 'keys', 'verify', built)
-    indexes = json.loads((HERE / 'official-indexes.lock.json').read_text(encoding='utf-8-sig'))
-    local_repos = {}
-    for item in indexes:
-        index = fetch(item, cache, args.offline)
-        run(apk, '--keys-dir', ib / 'keys', 'verify', index)
-        local_repos[item['url'].rsplit('/', 1)[0]] = index.parent
-    official = json.loads((HERE / 'official-apks.lock.json').read_text(encoding='utf-8-sig'))
-    for item in official:
-        file = fetch(item, cache, args.offline)
-        directory = local_repos[item['url'].rsplit('/', 1)[0]]
-        shutil.copy2(file, directory / (item['name'] + '-' + item['version'] + '.apk'))
-    shutil.copy2(built, ib / 'packages' / built.name)
-    # Official APK payloads need not carry individual signatures: retain their
-    # ORIGINAL signed indexes, so apk verifies the indexed content during install.
-    # These local-only mirrors contain only the exact, SHA-256-locked payloads.
-    (ib / 'repositories').write_text(str(ib / 'packages/packages.adb') + '\n' +
-                                   ''.join(str(p / 'packages.adb') + '\n' for p in local_repos.values()))
-    if 'CONFIG_SIGNATURE_CHECK=y' not in (ib / '.config').read_text():
-        raise RuntimeError('ImageBuilder signature checking must remain enabled')
-    # This is the official mkndx-only exception, never an installation option.
-    run(apk, '--keys-dir', ib / 'keys', 'mkndx', '--allow-untrusted', '--sign-key', key,
-        '--output', ib / 'packages/packages.adb', *sorted((ib / 'packages').glob('*.apk')))
-    run(apk, '--keys-dir', ib / 'keys', 'verify', ib / 'packages/packages.adb')
+    run('python3', '-B', '-m', 'unittest', 'discover', '-s', HERE, '-p', 'test_*.py',
+        env=dict(os.environ, N1_TEST_APK=str(apk)))
+    built = prepare_packages(ib, sdk, assets, work)
     config = (ib / '.config').read_text()
     for option in ('TARGET_ROOTFS_EXT4FS', 'TARGET_ROOTFS_SQUASHFS', 'TARGET_IMAGES_GZIP'):
         config = config.replace(f'CONFIG_{option}=y', f'# CONFIG_{option} is not set')
@@ -184,6 +217,8 @@ def main():
     profile = next(s.split(':=', 1)[1] for s in (ib / '.profiles.mk').read_text().splitlines()
                    if s.startswith('DEVICE_generic_PACKAGES:='))
     selection = ' '.join(['-' + p for p in profile.split()] + packages)
+    userspace_work = work / 'userspace'
+    userspace_report = select_userspace(ib, cache, userspace_work, selection)
     # All packages are already authenticated local inputs. Target initialization
     # must not download subscriptions, cores or other unreviewed build inputs.
     # fakeroot uses loopback IPC; this namespace has no external interfaces.
@@ -193,6 +228,9 @@ def main():
         '--regid', os.getgid(), '--clear-groups', 'make', 'image',
         'PROFILE=generic', 'PACKAGES=' + selection,
         'DISABLED_SERVICES=openclash tailscale', cwd=ib)
+    import userspace
+    userspace.verify_candidate(userspace_work, userspace_report)
+    userspace.check_installed(ib / 'build_dir/target-aarch64_generic_musl/root-armsr', userspace_report)
     rootfs = select_rootfs(ib / 'bin/targets/armsr/armv8')
     output = REPO / 'openwrt-armsr'
     output.mkdir(exist_ok=True)
@@ -203,17 +241,19 @@ def main():
         (stage / path).mkdir(parents=True, exist_ok=True)
     (stage / 'provenance').mkdir(exist_ok=True)
     shutil.copy2(kernel_work / 'kernel-build.json', stage / 'provenance/kernel-build.json')
+    shutil.copy2(userspace_work / 'review.json', stage / 'provenance/official-userspace.json')
+    for name in ('official-apks.lock.json', 'official-indexes.lock.json'):
+        shutil.copy2(userspace_work / 'profile' / name, stage / 'provenance' / name)
     shutil.copy2(ib / 'keys/local-public-key.pem', stage / 'provenance/openclash-build-public.pem')
     (stage / 'provenance/userspace-build.json').write_text(json.dumps({
         'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
-        'openclash_apk_sha256': digest(built),
+        'local_apks_sha256': built,
         'openclash_offline_init_patch_sha256': digest(HERE / 'openclash-offline-init.patch'),
+        'amlogic_no_docker_patch_sha256': digest(HERE / 'amlogic-no-docker.patch'),
         'rootfs_profile': 'generic', 'rootfs_archive': rootfs.name, 'rootfs_sha256': digest(rootfs),
         'package_signature': 'ephemeral local build key; not an upstream author signature'
     }, indent=2) + '\n')
-    upstream = REPO / 'make-openwrt/openwrt-files/common-files'
-    for path in ('sbin/kmod', 'etc/fstab', 'etc/config/fstab'):
-        shutil.copy2(upstream / path, stage / 'common' / path)
+    stage_common(stage)
     for item in boot:
         dest = stage / 'platform/amlogic' / item['file'] if item['file'].startswith('bootfs/') else stage / 'uboot/amlogic/overload' / item['file']
         if item['file'].startswith('bootloader/'):

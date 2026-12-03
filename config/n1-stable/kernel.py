@@ -275,6 +275,7 @@ def inspect_archive(path, dest):
     boot = {}
     metadata = {}
     dynamic = []
+    full_modules = []
     root = dest / 'payload/root'
     for kind in ('boot', 'dtb-amlogic', 'modules'):
         with tarfile.open(folder / (kind + '-' + RELEASE + '.tar.gz')) as inner:
@@ -290,6 +291,20 @@ def inspect_archive(path, dest):
             else:
                 if any(PurePosixPath(n).parts[0] != RELEASE for n in entries):
                     raise RuntimeError('Module archive release mismatch')
+                for name, member in entries.items():
+                    if not member.isfile():
+                        continue
+                    data = regular(inner, entries, name)
+                    target = root / 'lib/modules' / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+                    if name.endswith('.ko'):
+                        info = modinfo(data)
+                        if info.get('vermagic') != VERMAGIC or not info.get('name'):
+                            raise RuntimeError('Full module tree ABI mismatch: ' + name)
+                        full_modules.append({'file': str(PurePosixPath(name).relative_to(RELEASE)),
+                                             'name': info['name'], 'sha256': sha(data),
+                                             'depends': list(filter(None, info.get('depends', '').split(',')))})
                 for entry in policy:
                     data = regular(inner, entries, RELEASE + '/' + entry['file'])
                     check_module(data, entry)
@@ -311,7 +326,8 @@ def inspect_archive(path, dest):
         target.write_bytes(data)
     baseline = next(a for a in read_json(HERE / 'inputs.lock.json')['assets'] if a['file'] == VERSION + '.tar.gz')
     return {'schema': 1, 'release': RELEASE, 'archive_sha256': sha(path.read_bytes()),
-            'inner_sha256': expected, 'modules': dynamic, 'builtin_sha256': metadata,
+            'inner_sha256': expected, 'modules': dynamic, 'full_modules': full_modules,
+            'builtin_sha256': metadata,
             'boot_sha256': {n: sha(b) for n, b in boot.items()},
             'changes': {'archive_from_reviewed_baseline': sha(path.read_bytes()) != baseline['sha256'],
                         'modules_from_reviewed_baseline': [a['name'] for a, b in zip(dynamic, policy) if a['sha256'] != b['sha256']]}}
@@ -338,6 +354,17 @@ def verify_tree(root, boot, record):
     if record['release'] != RELEASE or [{k: p[k] for k in ('name', 'file', 'depends')} for p in record['modules']] != [
             {k: p[k] for k in ('name', 'file', 'depends')} for p in policy]:
         raise RuntimeError('Per-build kernel manifest differs from independent version/module policy')
+    modules = root / 'lib/modules' / RELEASE
+    full = record['full_modules']
+    if ({p['file'] for p in record['modules']} - {p['file'] for p in full}
+            or {str(p.relative_to(modules)) for p in modules.rglob('*.ko') if not p.is_symlink()}
+            != {p['file'] for p in full}):
+        raise RuntimeError('Full module tree differs from authenticated archive')
+    for entry in full:
+        data = (modules / entry['file']).read_bytes()
+        if sha(data) != entry['sha256']:
+            raise RuntimeError('Staged module payload mismatch: ' + entry['file'])
+        check_module(data, entry)
     for entry in record['modules']:
         data = (root / 'lib/modules' / RELEASE / entry['file']).read_bytes()
         if sha(data) != entry['sha256']:

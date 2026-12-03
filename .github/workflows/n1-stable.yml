@@ -1,4 +1,4 @@
-name: N1 stable slim image
+name: N1 stable upstream-compatible image
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      TZ: Asia/Tokyo
+      TZ: Asia/Shanghai
       N1_SSH_PUBLIC_KEY: ${{ inputs.ssh_public_key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

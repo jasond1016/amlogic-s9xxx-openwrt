@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from build import select_rootfs
-from finalize import configure_dnsmasq, configure_module_autoload, configure_ntp, configure_openclash, configure_system
+from finalize import configure_dnsmasq, configure_module_autoload, configure_ntp, configure_openclash, configure_system, configure_toolbox
 
 
 class RootfsSelectionTest(unittest.TestCase):
@@ -64,6 +64,26 @@ class FinalizerServicePolicyTest(unittest.TestCase):
         for directory in ('etc/init.d', 'etc/modules.d', 'etc/modules-boot.d', 'etc/config', 'etc/rc.d'):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.boot.mkdir()
+
+    def test_native_toolbox_defaults_select_custom_series_and_preserve_data_not_old_system(self):
+        path = self.root / 'etc/config/amlogic'
+        path.write_text("config amlogic 'config'\n"
+                        "\toption amlogic_firmware_repo 'https://github.com/ophub/amlogic-s9xxx-openwrt'\n"
+                        "\toption amlogic_firmware_tag 'OpenWrt'\n"
+                        "\toption amlogic_write_bootloader '1'\n")
+        configure_toolbox(self.root)
+        settings = dict(shlex.split(line)[1:] for line in path.read_text().splitlines()
+                        if line.strip().startswith('option '))
+        self.assertEqual(settings, {
+            'amlogic_firmware_repo': 'https://github.com/jasond1016/amlogic-s9xxx-openwrt',
+            'amlogic_firmware_tag': 'n1-stable-25.12.6-', 'amlogic_write_bootloader': '0'})
+        paths = (self.root / 'etc/amlogic_backup_list.conf').read_text().splitlines()
+        for name in ('config/network', 'dropbear', 'shadow', 'config/openclash',
+                     'openclash/custom', 'openclash/config', 'config/tailscale', 'tailscale', 'nftables.d'):
+            self.assertIn('./etc/' + name, paths)
+        for name in ('./etc', './etc/', './etc/config', './etc/config/', './etc/fstab',
+                     './etc/openclash/core', './etc/apk', './etc/rc.d', './lib/apk/db'):
+            self.assertNotIn(name, paths)
 
     def test_system_factory_defaults_use_utc_plus_eight_and_preserve_other_settings(self):
         configure_system(self.root)

@@ -94,6 +94,8 @@ class KernelPolicyTest(unittest.TestCase):
                 'initrd.img-' + release: rd, 'uInitrd-' + release: ramdisk,
                 'System.map-' + release: b'fixture map\n'}
         modules = {release + '/' + p['file']: module(p, marker) for p in self.policy}
+        modules[release + '/kernel/drivers/fixture.ko'] = module(
+            {'name': 'fixture', 'depends': []}, marker)
         first = release + '/' + self.policy[0]['file']
         if fault == 'module-version':
             modules[first] = modules[first].replace(b'6.12.120-ophub', b'6.12.119-ophub')
@@ -153,9 +155,11 @@ class KernelPolicyTest(unittest.TestCase):
         self.assertEqual(new['release'], '6.12.120-ophub')
         self.assertEqual(new['asset']['id'], 123)
         self.assertEqual(len(new['modules']), 35)
+        self.assertEqual(len(new['full_modules']), 36)
         work = self.root / f'work-{self.counter}'
         kernel.verify_tree(work / 'payload/root', work / 'payload/boot', new)
-        p = work / 'payload/root/lib/modules/6.12.120-ophub' / new['modules'][0]['file']
+        p = work / 'payload/root/lib/modules/6.12.120-ophub/kernel/drivers/fixture.ko'
+        self.assertTrue(p.is_file())
         p.write_bytes(p.read_bytes() + b'tampered after validation')
         with self.assertRaisesRegex(RuntimeError, 'Staged module payload mismatch'):
             kernel.verify_tree(work / 'payload/root', work / 'payload/boot', new)

@@ -15,6 +15,11 @@
       "sha256": "cbf3343bc3d6dc6180fc84077b966c13596a79904adaadbfe68409d563b0b596"
     },
     {
+      "file": "amlogic-source.tar.gz",
+      "url": "https://codeload.github.com/ophub/luci-app-amlogic/tar.gz/006da042e401d381f793f48c4db0fbf3db7106ab",
+      "sha256": "48e674d0832595ff1f9227c96717a985f4a7f5539983d47a5e5f3c86a54afd80"
+    },
+    {
       "file": "openclash-source.tar.gz",
       "url": "https://codeload.github.com/vernesong/OpenClash/tar.gz/e553e82e01c697aefbe1555261a503f425e00ccd",
       "sha256": "bbdbdbc3959ed55270b42d4a5d04fce835684567bfef35a15a472a3ab84ada6c"

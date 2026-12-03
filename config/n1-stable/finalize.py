@@ -119,19 +119,40 @@ config odhcpd 'odhcpd'
 
 def configure_module_autoload(root, boot, locked):
     autoload = root / 'etc/modules.d'
-    for path in autoload.iterdir():
-        remove(path)
     (autoload / '50-n1-netfilter').write_text(''.join(p['name'] + '\n' for p in locked))
     config = set((boot / 'config-6.12.120-ophub').read_text().splitlines())
     for name, symbol in (('02-crypto-hash', 'CRYPTO_HASH'),
                          ('04-crypto-crc32c', 'CRYPTO_CRC32C'),
                          ('30-fs-btrfs', 'BTRFS_FS'), ('30-fs-vfat', 'VFAT_FS')):
         path = root / 'etc/modules-boot.d' / name
-        if (path.is_symlink() and not path.exists()
+        if (path.is_symlink()
                 and path.readlink() == Path('../modules.d') / name):
             if f'CONFIG_{symbol}=y' not in config:
                 raise RuntimeError(f'Cannot remove {name}: {symbol} is not built in')
             path.unlink()
+
+
+def configure_toolbox(root):
+    # Native upstream settings, not a restricted RPC/backend. No generic fallback.
+    path = root / 'etc/config/amlogic'
+    text = path.read_text()
+    for name, value in {
+        'amlogic_firmware_repo': 'https://github.com/jasond1016/amlogic-s9xxx-openwrt',
+        'amlogic_firmware_tag': 'n1-stable-25.12.6-',
+        'amlogic_write_bootloader': '0',
+    }.items():
+        text, count = re.subn(r"(?m)^\s*option " + name + r" [^\n]*$",
+                              f"\toption {name} '{value}'", text)
+        if count != 1:
+            raise RuntimeError('Unexpected toolbox config: ' + name)
+    path.write_text(text)
+    # The upstream list REPLACES the broad default; no binaries, APK DB or old /etc.
+    paths = ('amlogic_backup_list.conf config/network config/dropbear config/system '
+             'config/dhcp config/firewall config/openclash config/tailscale '
+             'dropbear shadow hosts crontabs nftables.d firewall.user firewall.*.nft '
+             'openclash/config openclash/custom openclash/backup openclash/game_rules '
+             'openclash/rule_provider openclash/proxy_provider tailscale').split()
+    (root / 'etc/amlogic_backup_list.conf').write_text(''.join('./etc/' + p + '\n' for p in paths))
 
 
 def finalize(root, boot, uuid, stage):
@@ -152,22 +173,15 @@ def finalize(root, boot, uuid, stage):
     # This is explicitly the PRE kernel-swap build record, not a runtime database.
     if (root / 'lib/apk/db/installed').exists():
         shutil.copy2(root / 'lib/apk/db/installed', provenance / 'pre-kernel-swap-apk-installed.txt')
-    for path in ('lib/apk', 'etc/apk', 'usr/bin/apk', 'usr/lib/opkg', 'etc/opkg',
-                 'usr/bin/opkg', 'usr/libexec/package-manager-call', 'usr/share/n1-local-repo',
-                 'lib/upgrade', 'sbin/sysupgrade', 'sbin/firstboot', 'sbin/jffs2reset',
-                 'lib/u-boot', 'etc/custom_service', 'etc/uci-defaults/99-n1',
-                 'etc/config/amlogic', 'etc/model_database.conf', 'etc/model_database.txt',
-                 'etc/profile.d/30-sysinfo.sh', 'lib/firmware', 'etc/modprobe.d',
-                 'root/.todo_rootfs_resize'):
-        remove(root / path)
-    for path in (root / 'usr/sbin').glob('openwrt-*'):
-        remove(path)
-    for name in ('ampart', 'armbian-install', 'ddbr'):
-        for directory in ('usr/sbin', 'usr/bin', 'sbin'):
-            remove(root / directory / name)
-    (root / 'etc/rc.local').write_text('#!/bin/sh\nexit 0\n')
-    inittab = root / 'etc/inittab'
-    inittab.write_text(inittab.read_text().replace('ttyAMA0', 'ttyAML0').replace('ttyS0', 'tty0'))
+    for path in ('usr/bin/apk', 'lib/apk/db/installed', 'etc/apk/repositories.d',
+                 'usr/sbin/openwrt-update-amlogic', 'usr/sbin/openwrt-backup',
+                 'usr/sbin/openwrt-tf', 'etc/custom_service/start_service.sh',
+                 'etc/model_database.conf', 'etc/flippy-openwrt-release'):
+        if not (root / path).exists():
+            raise RuntimeError('Missing upstream upgrade/runtime prerequisite: ' + path)
+    if ((root / 'root/.todo_rootfs_resize').read_text().strip() != 'yes'
+            or '/etc/custom_service/start_service.sh' not in (root / 'etc/rc.local').read_text()):
+        raise RuntimeError('Upstream first-boot partition expansion is not configured')
     # Preserve required base-service links, remove opt-in proxy/VPN autostart.
     for path in (root / 'etc/rc.d').iterdir():
         if path.name[3:] in {'openclash', 'tailscale', 'fstrim', 'odhcpd'}:
@@ -189,6 +203,7 @@ def finalize(root, boot, uuid, stage):
     configure_ntp(root)
     configure_dnsmasq(root)
     configure_openclash(root)
+    configure_toolbox(root)
     core = root / 'etc/openclash/core/clash_meta'
     core.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(stage / 'mihomo', core)
@@ -197,9 +212,6 @@ def finalize(root, boot, uuid, stage):
         p = root / path
         text = p.read_text().replace('LABEL=ROOTFS', 'UUID=' + uuid)
         text = text.replace("option label 'ROOTFS'", f"option uuid '{uuid}'")
-        text = text.replace("option anon_mount '1'", "option anon_mount '0'")
-        text = text.replace("option auto_mount '1'", "option auto_mount '0'")
-        text = text.replace("option enabled_fsck '1'", "option enabled_fsck '0'")
         p.write_text(text)
     for command in ('depmod', 'insmod', 'lsmod', 'modinfo', 'modprobe', 'rmmod'):
         remove(root / 'sbin' / command)
@@ -209,11 +221,6 @@ def finalize(root, boot, uuid, stage):
     kernel_record = json.loads((stage / 'provenance/kernel-build.json').read_text())
     kernel.verify_tree(root, boot, kernel_record)
     locked = kernel_record['modules']
-    keep = {p['file']: p for p in locked}
-    for path in modules.rglob('*.ko'):
-        if path.is_symlink() or str(path.relative_to(modules)) not in keep:
-            remove(path)
-    (modules / 'modules.order').write_text(''.join(file + '\n' for file in keep))
     result = subprocess.run(['depmod', '-e', '-F', str(boot / ('System.map-' + release)),
                              '-b', str(root), release], check=True, capture_output=True, text=True)
     if 'unknown symbol' in result.stderr.lower():
@@ -222,22 +229,19 @@ def finalize(root, boot, uuid, stage):
     dtb = boot / 'dtb/amlogic/meson-gxl-s905d-phicomm-n1.dtb'
     if not dtb.is_file():
         raise RuntimeError('N1 DTB missing')
-    for path in (boot / 'dtb/amlogic').iterdir():
-        if path != dtb:
-            remove(path)
-    uenv = boot / 'uEnv.txt'
-    text = uenv.read_text()
-    for token in (' fsck.fix=yes', ' fsck.repair=yes'):
-        text = text.replace(token, '')
-    uenv.write_text(text)
     for name in ('aml_autoscript', 'aml_autoscript.cmd', 'u-boot.usb', 'u-boot.sd'):
         # Do not change the box's persistent boot environment automatically.
         remove(boot / name)
     for p in HERE.glob('*.lock.json'):
-        shutil.copy2(p, provenance / p.name)
+        # Current builds already supplied their actual userspace locks. Never
+        # overwrite those with the repository's historical comparison baseline.
+        if not (provenance / p.name).exists():
+            shutil.copy2(p, provenance / p.name)
     shutil.copy2(HERE / 'packages.txt', provenance / 'packages.txt')
-    record = {'kernel': release, 'modules': locked, 'runtime_package_manager': False,
-              'update_policy': 'rebuild whole image; no official kmod installation',
+    record = {'kernel': release, 'modules': kernel_record['full_modules'],
+              'required_modules': locked, 'runtime_package_manager': True,
+              'update_policy': 'native ophub whole-image update; same N1 application series only',
+              'kernel_package_warning': 'Official APK kernel/kmod registrations describe pre-swap inputs, not the running ophub kernel; do not apk upgrade kernel/kmod packages',
               'initial_network': 'DHCP client on eth0; no DHCP server',
               'initial_auth': 'ed25519 SSH key only; root password locked',
               'sysntpd_sha256': hashlib.sha256((root / 'etc/init.d/sysntpd').read_bytes()).hexdigest(),
@@ -245,15 +249,14 @@ def finalize(root, boot, uuid, stage):
                                  hashlib.sha256(p.read_bytes()).hexdigest()
                                  for p in (dtb, boot / 'zImage', boot / 'uInitrd')},
               'mihomo_sha256': hashlib.sha256(core.read_bytes()).hexdigest(),
-              'unverified': ['N1 boot', 'ARM module loading', 'OpenClash/Tailscale traffic']}
+              'unverified': ['N1 boot and first-boot P3/P4 expansion', 'USB card native upgrade',
+                             'configuration/service-state restoration', 'ARM module loading', 'OpenClash/Tailscale traffic']}
     (provenance / 'final-image.json').write_text(json.dumps(record, indent=2) + '\n')
-    (root / 'etc/n1-release').write_text('OpenWrt 25.12.6 / ophub 6.12.120 / N1\nWhole-image rebuild updates only\n')
+    (root / 'etc/n1-release').write_text('OpenWrt 25.12.6 / ophub 6.12.120 / N1\nNative ophub whole-image updates; N1 application series only\n')
     target = stage / 'provenance'
     target.mkdir(exist_ok=True)
     shutil.copytree(provenance, target, dirs_exist_ok=True)
-    if (root / 'usr/bin/apk').exists() or (root / 'root/.todo_rootfs_resize').exists():
-        raise RuntimeError('Unsafe runtime updater or partition trigger remains')
-    print(f'PASS: N1 finalizer retained {len(locked)} verified modules; opt-in services disabled')
+    print(f"PASS: N1 finalizer retained {len(kernel_record['full_modules'])} verified modules, APK and native upgrade/first-boot tools")
 
 
 if __name__ == '__main__':
